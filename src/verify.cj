@@ -6,11 +6,14 @@
 //
 // 状态判定严格遵循 §6 状态表；两层都在→任一失败即 INVALID。
 //
-// 【证书有效期】参考实现用 SystemTime::now() 比对 notBefore/notAfter。本 SDK
-// 取系统当前时间做比较（若平台时间 API 不可用则跳过时间校验，见 README Limitations）。
+// 【证书有效期】参考实现（ucx-sign cert.rs:473-511）用 SystemTime::now() 比对
+// notBefore/notAfter。本 SDK 用仓颉 std.time：把 ASN.1 UTCTime/GeneralizedTime
+// 解析为 UTC 时区的 DateTime，与 DateTime.nowUTC() 比较，须落在 [notBefore, notAfter]
+// 内，否则该签名者判 invalid（过期 / 未生效）。L1 与 L2 均纳入此校验。
 package unicodex
 
 import std.collection.*
+import std.time.*
 
 // verifyArchiveSignatures —— 对整个归档字节执行双层验签。
 public func verifyArchiveSignatures(zip: ZipArchive, rawBytes: Array<Byte>): SignatureResult {
@@ -435,13 +438,130 @@ func certKind(info: CertInfo): String {
     }
 }
 
-// isCertTimeValid —— 比较证书有效期与当前时间。
-// 【限制】当前实现保守返回 true（不强制时间校验），见 README Limitations：
-//   仓颉的系统时间→DateTime 比较与证书 ASN.1 时间格式解析较繁琐，且夹具证书
-//   在生成时刻有效；为避免误判，这里不因时间使签名失效。
+// isCertTimeValid —— 比较证书有效期窗口与当前时间（实现 §6.1 步骤4 / §6.3）。
+//
+// 把 notBefore/notAfter（ASN.1 UTCTime/GeneralizedTime）解析为 UTC DateTime，
+// 取 DateTime.nowUTC() 为当前时间：要求 notBefore <= now <= notAfter。
+// 任一比较为否（过期 / 未生效）→ 返回 false（该签名者 invalid）。
+// 与参考实现 ucx-sign cert.rs:496-509 语义一致：now < notBefore ⇒ NotYetValid；
+// now > notAfter ⇒ Expired；否则 Valid。
+//
+// 解析失败（时间字符串非法）保守判 invalid——证书时间不可解读时不应放行。
 func isCertTimeValid(info: CertInfo): Bool {
-    let _ = info
-    return true
+    let nb = parseCertTime(info.notBefore)
+    let na = parseCertTime(info.notAfter)
+    match ((nb, na)) {
+        case (Some(notBefore), Some(notAfter)) =>
+            let now = DateTime.nowUTC()
+            // now 须落在 [notBefore, notAfter] 内（含端点）。
+            if (now < notBefore) {
+                return false // 未生效（notBefore 在未来）。
+            }
+            if (now > notAfter) {
+                return false // 已过期（notAfter 在过去）。
+            }
+            return true
+        case _ =>
+            // 时间字段无法解析：不可读时不放行。
+            return false
+    }
+}
+
+// parseCertTime —— 把 ASN.1 时间字符串解析为 UTC 时区的 DateTime。
+//
+// 支持两种 X.509 格式（均以 'Z' 结尾，UTC）：
+//   UTCTime（DER 标签 0x17）:        "YYMMDDHHMMSSZ"   （12 位数字 + Z，共 13 字符）
+//   GeneralizedTime（DER 标签 0x18）:"YYYYMMDDHHMMSSZ" （14 位数字 + Z，共 15 字符）
+// UTCTime 两位年按 RFC 5280：YY ∈ [00,49] ⇒ 20YY；YY ∈ [50,99] ⇒ 19YY。
+// 解析失败返回 None。
+func parseCertTime(s: String): ?DateTime {
+    let chars = s.toRuneArray()
+    // 必须以 'Z' 结尾（参考实现产出的证书时间均为 UTC 'Z' 形式）。
+    if (chars.size < 1 || chars[chars.size - 1] != r'Z') {
+        return None
+    }
+    let digits = chars.size - 1
+    var year: Int64
+    var idx = 0
+    if (digits == 12) {
+        // UTCTime: YYMMDDHHMMSS。
+        let yy = digit2(chars, 0)
+        match (yy) {
+            case Some(v) =>
+                if (v <= 49) {
+                    year = 2000 + v
+                } else {
+                    year = 1900 + v
+                }
+            case None => return None
+        }
+        idx = 2
+    } else if (digits == 14) {
+        // GeneralizedTime: YYYYMMDDHHMMSS。
+        let y4 = digit4(chars, 0)
+        match (y4) {
+            case Some(v) => year = v
+            case None => return None
+        }
+        idx = 4
+    } else {
+        return None
+    }
+
+    let month = digit2(chars, idx)
+    let day = digit2(chars, idx + 2)
+    let hour = digit2(chars, idx + 4)
+    let minute = digit2(chars, idx + 6)
+    let second = digit2(chars, idx + 8)
+    match ((month, day, hour, minute, second)) {
+        case (Some(mo), Some(d), Some(hh), Some(mm), Some(ss)) =>
+            // 基本范围校验（DateTime.of 也会校验，但提前拒绝明显非法值）。
+            if (mo < 1 || mo > 12 || d < 1 || d > 31 || hh > 23 || mm > 59 || ss > 60) {
+                return None
+            }
+            try {
+                // 以 UTC 时区构造，确保与 nowUTC() 可正确比较。
+                let dt = DateTime.of(
+                    year: year, month: mo, dayOfMonth: d,
+                    hour: hh, minute: mm, second: ss,
+                    timeZone: TimeZone.UTC)
+                return Some(dt)
+            } catch (e: Exception) {
+                return None
+            }
+        case _ => return None
+    }
+}
+
+// digit2 —— 从 chars[off] 起读两位十进制数字，非数字返回 None。
+func digit2(chars: Array<Rune>, off: Int64): ?Int64 {
+    if (off + 2 > chars.size) {
+        return None
+    }
+    let d0 = runeToDigit(chars[off])
+    let d1 = runeToDigit(chars[off + 1])
+    match ((d0, d1)) {
+        case (Some(a), Some(b)) => return a * 10 + b
+        case _ => return None
+    }
+}
+
+// digit4 —— 从 chars[off] 起读四位十进制数字，非数字返回 None。
+func digit4(chars: Array<Rune>, off: Int64): ?Int64 {
+    let hi = digit2(chars, off)
+    let lo = digit2(chars, off + 2)
+    match ((hi, lo)) {
+        case (Some(a), Some(b)) => return a * 100 + b
+        case _ => return None
+    }
+}
+
+// runeToDigit —— ASCII '0'..'9' → 0..9，否则 None。
+func runeToDigit(c: Rune): ?Int64 {
+    if (c >= r'0' && c <= r'9') {
+        return Int64(UInt32(c) - UInt32(r'0'))
+    }
+    return None
 }
 
 // --- 字符串辅助（避免依赖未确认的 std API） ---

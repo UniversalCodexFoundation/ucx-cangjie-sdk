@@ -23,10 +23,11 @@
 [package]
   # 模块名（同时也是根包名）。源码中以 `package unicodex.<子包>` 声明子包。
   name = "unicodex"
-  version = "0.4.0"
+  version = "0.4.1"
   # 版本号方案见 ADR-012（README「版本号说明 / Versioning」小节）：
-  #   X.Y(=0.4) = 所支持的 UCX 标准版本；Z(=0) = SDK 自身补丁号。
-  #   当前 0.4.0 对应 UCX 标准 0.4.x；旧标准线持续发补丁、不废弃。
+  #   X.Y(=0.4) = 所支持的 UCX 标准版本；Z(=1) = SDK 自身补丁号。
+  #   0.4.1 是对 0.4.0 的补丁级修订（不改对外 API）：补全分块 UCXE 解密（§7.7）
+  #   与证书有效期窗口校验（§6.1/§6.3）。旧标准线持续发补丁、不废弃。
   cjc-version = "1.0.0"
   # 库产物：静态库（也可改为 dynamic）。
   output-type = "static"

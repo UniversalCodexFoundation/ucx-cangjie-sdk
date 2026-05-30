@@ -19,11 +19,15 @@ Unicodex `.ucx` 小说容器的**只读阅读器** SDK，使用华为 2024 年�
 - **`X.Y`（前两位）= 所支持的 UCX 标准版本**（major.minor）。**前两位相同 ⇒ 对接同一 UCX 标准、对外 API 相同**，可放心升级补丁。
 - **`Z`（末位）= SDK 自身补丁号**（修 bug、不改对外 API）。
 
-**当前版本 `0.4.0` 对应 UCX 标准 `0.4.x`**（包清单 `cjpm.toml` 的 `version` 字段）。
+**当前版本 `0.4.1` 对应 UCX 标准 `0.4.x`**（包清单 `cjpm.toml` 的 `version` 字段）。
+
+**`0.4.1` 对 `0.4.0` 的补丁内容**（补丁级，**不改对外 API**）：
+- 补全**分块（chunked）UCXE 解密**（UCX-FORMAT §7.7）：明文 > 64 MiB、header flags bit0=1 的 AEAD（AES-256-GCM / ChaCha20-Poly1305）容器现可解密，逐块验 tag 后拼接。
+- 补全**证书有效期窗口校验**（§6.1 步骤4 / §6.3）：把证书 `notBefore`/`notAfter` 与当前 UTC 时间比较，过期或未生效的签名者判为 invalid；L1、L2 均纳入。
 
 **旧标准线不废弃**：当 UCX 标准升级到下一 minor（如 `0.5`）时，会新增 `0.5.x` SDK 线，而旧 `0.4.x` 线**持续发布补丁**（`0.4.1`、`0.4.2`…），类似 Python 对多个版本系列并行维护。任何对外 API 变更都必须伴随 UCX 标准的 minor 升级。
 
-> 仓颉以 `cjpm.toml` 的 `version` 字段表达版本；本 SDK 已设为 `0.4.0`。
+> 仓颉以 `cjpm.toml` 的 `version` 字段表达版本；本 SDK 已设为 `0.4.1`。
 
 ---
 
@@ -142,17 +146,20 @@ main() {
 
 仓颉未公开 Unicode NFC 归一化 API（仅编译器内部用于标识符比较）。`nfcNormalize` 对纯 ASCII 字符串返回原值（NFC 对其为恒等映射），**不重组含组合字符的口令**。一致性测试 T9 的口令 `sdktest-passphrase` 为纯 ASCII，不受影响；但带组合字符的口令将无法与参考实现匹配。
 
-### 3. 分块（chunked）UCXE 解密未实现
+### 3. 分块（chunked）UCXE 解密 — 已实现（0.4.1）
 
-明文 > 64 MiB 的分块 UCXE（header flags bit0 置位）解密**未实现**，调用抛 `UnsupportedException`。阅读器场景的章节通常远小于此阈值；非分块路径（GCM/CBC/ChaCha20）完整实现。
+明文 > 64 MiB 的分块 UCXE（header flags bit0=1）解密**已实现**（UCX-FORMAT §7.7）。
+仅 AEAD（AES-256-GCM / ChaCha20-Poly1305）可分块，CBC 永不分块。头部 IV 字段存 12 字节 base nonce，tag 字段为全零占位（不使用）；密文字段是序列化 chunk 流 `[chunk_count:u32 LE]` + 重复 `[ct_size:u32 LE][ciphertext][tag:16]`。逐块 nonce = `base[0..8] ‖ u32_be(index)`（拼接，非 XOR），每块用文件级 AAD（§7.6）做 AEAD 解密、验 tag，按序拼接；任一块失败折叠为不透明 `DecryptionException`。非分块路径不受影响。
 
-### 4. 证书有效期不参与验签判定
+### 4. 证书有效期窗口校验 — 已实现（0.4.1）
 
-`isCertTimeValid` 当前保守返回 `true`（不因系统时间使签名失效）。原因：仓颉系统时间→ASN.1 时间字符串的稳健比较较繁琐，且夹具证书在生成时刻有效。证书的 Ed25519 签名本身、MANIFEST 摘要链、L2 受保护内容摘要均**严格校验**。
+`isCertTimeValid` **已实现**（§6.1 步骤4 / §6.3）：用仓颉 `std.time` 把证书 `notBefore`/`notAfter`（ASN.1 UTCTime `YYMMDDHHMMSSZ` / GeneralizedTime `YYYYMMDDHHMMSSZ`，UTCTime 两位年按 RFC 5280：00–49⇒20YY、50–99⇒19YY）解析为 UTC 时区的 `DateTime`，与 `DateTime.nowUTC()` 比较，要求 `notBefore ≤ now ≤ notAfter`，否则该签名者判 invalid（过期 / 未生效）。L1 与 L2 的签名者校验均纳入（与参考实现 `ucx-verify` 一致）。证书的 Ed25519 签名、MANIFEST 摘要链、L2 受保护内容摘要仍**严格校验**。
 
 ### 5. 构建状态：未在本机编译验证
 
-开发本 SDK 的 Windows 环境**未安装仓颉工具链**（`cjc`/`cjpm` 不可用），代码未经编译器实测。所有 stdlib/stdx API（`File.readFrom`、`String.fromUtf8`/`toArray`/`toRuneArray`/`trimAscii`、`ByteBuffer`+`BufferedInputStream`、`DecompressInputStream(wrap: DeflateFormat)`、`SHA256`、`JsonValue.fromStr`、`toBase64String`/`fromBase64String`、`Option.getOrThrow`）均依据官方 1.0.0 文档核对，但纯仓颉密码学实现与端到端流程**需在装有工具链的机器上 `cjpm test` 验证**。请将任何编译/测试失败视为待修缺陷。
+开发本 SDK 的 Windows 环境**未安装仓颉工具链**（`cjc`/`cjpm` 不可用），代码未经编译器实测。所有 stdlib/stdx API（`File.readFrom`、`String.fromUtf8`/`toArray`/`toRuneArray`/`trimAscii`、`ByteBuffer`+`BufferedInputStream`、`DecompressInputStream(wrap: DeflateFormat)`、`SHA256`、`JsonValue.fromStr`、`toBase64String`/`fromBase64String`、`Option.getOrThrow`、`std.time` 的 `DateTime.nowUTC`/`DateTime.of`/`TimeZone.UTC`）均依据官方 1.0.0 文档核对，但纯仓颉密码学实现与端到端流程**需在装有工具链的机器上 `cjpm test` 验证**。请将任何编译/测试失败视为待修缺陷。
+
+> 0.4.1 新增的两处逻辑（分块解密、证书时效）已用「真实 Rust CLI + Python 端口逐位核验」方式验证：分块路径以 `ucx encrypt/decrypt` 生成 65 MiB AES-256-GCM/ChaCha20 分块 `.ucxe` 作为 ground truth，将仓颉解密逻辑 1:1 端口到 Python 解密、得到与原文逐字节一致并能拒绝篡改块；证书时效用真实夹具 `sample-signed.ucx`（有效，VERIFIED）正例与合成的过期/未生效证书反例核验。仓颉源码本身仍需在装有工具链的机器上 `cjpm test` 复核。
 
 ---
 

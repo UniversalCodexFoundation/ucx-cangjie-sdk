@@ -132,12 +132,117 @@ func buildAeadAad(h: UcxeHeader): Array<Byte> {
     return concat3(h.rawHeader8, h.kdfParams, h.salt)
 }
 
+// deriveChunkNonce —— 分块模式逐块 nonce（拼接，非 XOR，见 UCX-FORMAT §7.7）。
+//   nonce = base_nonce[0..8] ‖ u32_be(chunkIndex)，共 12 字节。
+//   高 8 字节取自文件级 base nonce 前缀；低 4 字节为大端 chunk 索引。
+//   拼接保证不同索引 nonce 不碰撞（与参考实现 chunked.rs:103-112 一致）。
+func deriveChunkNonce(baseNonce: Array<Byte>, chunkIndex: Int64): Array<Byte> {
+    let nonce = Array<Byte>(12, repeat: 0)
+    var i = 0
+    while (i < 8) {
+        nonce[i] = baseNonce[i]
+        i++
+    }
+    // 低 4 字节 = u32_be(chunkIndex)。
+    let idxBe = u32BE(chunkIndex)
+    nonce[8] = idxBe[0]
+    nonce[9] = idxBe[1]
+    nonce[10] = idxBe[2]
+    nonce[11] = idxBe[3]
+    return nonce
+}
+
+// decryptChunkedUcxe —— 分块 UCXE 解密（仅 AEAD：AES-256-GCM / ChaCha20-Poly1305）。
+//
+// 序列化 chunk 流（即头部密文字段 #12，见 UCX-FORMAT §7.7）：
+//   [chunk_count : u32 LE]
+//   重复 chunk_count 次：
+//     [chunk_ct_size : u32 LE]
+//     [ciphertext     : chunk_ct_size 字节]（不含 tag）
+//     [tag            : 16 字节]（逐块 AEAD 标签）
+//
+// 每块 nonce 见 deriveChunkNonce；每块用**文件级 AAD**（§7.6：header(8)‖kdf_params‖salt，
+// 用磁盘原始 flags 字节）做 AEAD 解密、验 tag，按序拼接明文。
+// 任一块失败 / 流不合规 → 折叠为不透明 DecryptionException（与参考实现 chunked.rs 一致）。
+func decryptChunkedUcxe(h: UcxeHeader, key: Array<Byte>): Array<Byte> {
+    // 仅 AEAD 算法可分块；AES-CBC 永不分块（CBC 无逐块认证）。
+    if (h.algo != ALGO_AES_256_GCM && h.algo != ALGO_CHACHA20_POLY1305) {
+        throw DecryptionException()
+    }
+    if (key.size != 32) {
+        throw DecryptionException()
+    }
+    // 头部 IV 字段(#10) 存 12 字节 base nonce；头部 tag 字段(#13) 为全零占位（不使用）。
+    if (h.iv.size != 12) {
+        throw DecryptionException()
+    }
+    let baseNonce = h.iv
+    // 文件级 AAD：所有块共用同一份（§7.6）。
+    let aad = buildAeadAad(h)
+    let stream = h.ciphertext
+
+    try {
+        // 至少 4 字节读 chunk_count。
+        if (stream.size < 4) {
+            throw DecryptionException()
+        }
+        let chunkCount = readU32LE(stream, 0)
+        // 硬上限：chunk_count 不得超过剩余字节可能表达的数量（每块至少 4B 大小前缀 + 16B tag = 20B）。
+        // 防御伪造巨大 chunk_count（如 flags 篡改后）导致超大分配（对齐 chunked.rs:464-470）。
+        let maxPossible = (stream.size - 4) / (4 + 16)
+        if (chunkCount < 0 || chunkCount > maxPossible) {
+            throw DecryptionException()
+        }
+
+        // 逐块解密并拼接。
+        var plaintext = Array<Byte>(0, repeat: 0)
+        var off = 4
+        var index = 0
+        while (index < chunkCount) {
+            // 读密文长度（u32 LE）。
+            if (off + 4 > stream.size) {
+                throw DecryptionException()
+            }
+            let ctSize = readU32LE(stream, off)
+            off += 4
+            if (ctSize < 0 || off + ctSize > stream.size) {
+                throw DecryptionException()
+            }
+            let chunkCt = sliceBytes(stream, off, off + ctSize)
+            off += ctSize
+            // 读 16 字节 tag。
+            if (off + 16 > stream.size) {
+                throw DecryptionException()
+            }
+            let chunkTag = sliceBytes(stream, off, off + 16)
+            off += 16
+
+            // 逐块 nonce + 文件级 AAD 解密。任一块 tag 失败 → DecryptionException。
+            let nonce = deriveChunkNonce(baseNonce, index)
+            var chunkPlain: Array<Byte>
+            if (h.algo == ALGO_AES_256_GCM) {
+                chunkPlain = aesGcmDecrypt(key, nonce, chunkCt, chunkTag, aad)
+            } else {
+                chunkPlain = chacha20Poly1305Decrypt(key, nonce, chunkCt, chunkTag, aad)
+            }
+            plaintext = concatBytes(plaintext, chunkPlain)
+            index++
+        }
+        return plaintext
+    } catch (e: DecryptionException) {
+        throw e
+    } catch (e: Exception) {
+        // 越界/解析错误一律折叠为不透明 DecryptionException。
+        throw DecryptionException()
+    }
+}
+
 // decryptUcxeWithRawKey —— 已拿到对称密钥后的解密核心。
 //   key: AEAD 为 32 字节；CBC 为 64 字节（前 32 enc，后 32 mac）。
 func decryptUcxeWithRawKey(h: UcxeHeader, key: Array<Byte>): Array<Byte> {
-    // 分块模式（flags bit0）——本 SDK 暂不支持分块解密（见 README Limitations）。
+    // 分块模式（flags bit0=1）——仅 AEAD，按 UCX-FORMAT §7.7 解密（见 decryptChunkedUcxe）。
     if ((h.flags & 0x01u8) != 0) {
-        throw UnsupportedException("chunked UCXE decryption not implemented")
+        return decryptChunkedUcxe(h, key)
     }
     if (h.algo == ALGO_AES_256_GCM) {
         if (key.size != 32) {
