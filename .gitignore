@@ -1,0 +1,17 @@
+# Cangjie / cjpm 构建产物
+/build/
+/target/
+/.cjpm/
+*.cjo
+*.o
+*.a
+*.so
+*.dll
+*.dylib
+dist/
+
+# OS / 编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

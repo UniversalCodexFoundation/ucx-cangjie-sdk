@@ -1,0 +1,55 @@
+# cjpm.toml —— Unicodex 仓颉（Cangjie）只读阅读器 SDK 的包清单。
+#
+# 该文件由 cjpm（Cangjie Package Manager）使用，描述模块名、版本、编译产物类型，
+# 以及对官方扩展库 stdx 的依赖（stdx 不随 std 默认链接，需要通过 bin-dependencies 显式提供路径）。
+#
+# 重要说明（务必阅读 README.md 的 Limitations 章节）：
+#   * 本 SDK 仅依赖 std 与 stdx 中“确实存在”的能力：
+#       - stdx.encoding.json   (JSON 解析)
+#       - stdx.encoding.base64 (Base64 标准编解码)
+#       - stdx.compress.zlib   (DEFLATE 解压，用于 ZIP DEFLATE 条目)
+#       - stdx.crypto.digest   (SHA-256 原生实现)
+#   * BLAKE3 / Ed25519 / AES / ChaCha20-Poly1305 / Argon2id / PBKDF2 / HMAC-SHA256
+#     在 Cangjie 标准库与官方 stdx 中均“不存在”，因此本 SDK 以**纯仓颉实现**补足
+#     （见 src/ 下 blake3.cj / ed25519.cj / aes.cj / gcm.cj / chacha20.cj / argon2.cj / kdf.cj / hmac.cj）。
+#
+# 编译/测试（需本机安装 Cangjie 工具链 cjc/cjpm 与 stdx 二进制包）：
+#   cjpm build
+#   cjpm test
+#
+# 由于本机（开发该 SDK 时的 Windows 环境）未安装 Cangjie 工具链，
+# 代码未经编译器实测——详见 README.md「Build status」。
+
+[package]
+  # 模块名（同时也是根包名）。源码中以 `package unicodex.<子包>` 声明子包。
+  name = "unicodex"
+  version = "0.4.0"
+  # 版本号方案见 ADR-012（README「版本号说明 / Versioning」小节）：
+  #   X.Y(=0.4) = 所支持的 UCX 标准版本；Z(=0) = SDK 自身补丁号。
+  #   当前 0.4.0 对应 UCX 标准 0.4.x；旧标准线持续发补丁、不废弃。
+  cjc-version = "1.0.0"
+  # 库产物：静态库（也可改为 dynamic）。
+  output-type = "static"
+  # 源码目录（默认即为 src）。
+  src-dir = "src"
+  description = "Unicodex 只读阅读器 SDK（Cangjie）：parse + integrity(BLAKE3) + verify(Ed25519) + decrypt(UCXE)。"
+  license = "MIT OR Apache-2.0"
+
+# ---------------------------------------------------------------------------
+# stdx 依赖：通过 bin-dependencies.path-option 指向本机 stdx 二进制库目录。
+# 下面给出三大平台的占位路径，使用者需按本机实际 stdx 安装位置修改。
+# （路径里的 cjnative/llvm、dynamic/static 取决于你下载的 stdx 包种类。）
+# ---------------------------------------------------------------------------
+[dependencies]
+
+[target.x86_64-windows-gnu]
+  [target.x86_64-windows-gnu.bin-dependencies]
+    path-option = ["C:/cangjie-stdx/windows_x86_64_llvm/static/stdx"]
+
+[target.x86_64-unknown-linux-gnu]
+  [target.x86_64-unknown-linux-gnu.bin-dependencies]
+    path-option = ["/opt/cangjie-stdx/linux_x86_64_llvm/static/stdx"]
+
+[target.aarch64-apple-darwin]
+  [target.aarch64-apple-darwin.bin-dependencies]
+    path-option = ["/opt/cangjie-stdx/darwin_aarch64_llvm/static/stdx"]
