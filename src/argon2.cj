@@ -143,7 +143,7 @@ class Blake2bState {
         var j = 0
         while (j < outlen) {
             let word = h[j / 8]
-            out[j] = Byte((word >> UInt64(8 * (j % 8))) & 0xFFu64)
+            out[j] = UInt8((word >> UInt64(8 * (j % 8))) & 0xFFu64)
             j++
         }
         return out
@@ -151,13 +151,13 @@ class Blake2bState {
 }
 
 func b2bG(v: Array<UInt64>, a: Int64, b: Int64, c: Int64, d: Int64, x: UInt64, y: UInt64): Unit {
-    v[a] = v[a] + v[b] + x
+    v[a] = wrappingAddU64(wrappingAddU64(v[a], v[b]), x)
     v[d] = rotr64(v[d] ^ v[a], 32)
-    v[c] = v[c] + v[d]
+    v[c] = wrappingAddU64(v[c], v[d])
     v[b] = rotr64(v[b] ^ v[c], 24)
-    v[a] = v[a] + v[b] + y
+    v[a] = wrappingAddU64(wrappingAddU64(v[a], v[b]), y)
     v[d] = rotr64(v[d] ^ v[a], 16)
-    v[c] = v[c] + v[d]
+    v[c] = wrappingAddU64(v[c], v[d])
     v[b] = rotr64(v[b] ^ v[c], 63)
 }
 
@@ -175,7 +175,7 @@ func u64ToLE(v: UInt64): Array<Byte> {
     let out = Array<Byte>(8, repeat: 0)
     var i = 0
     while (i < 8) {
-        out[i] = Byte((v >> UInt64(8 * i)) & 0xFFu64)
+        out[i] = UInt8((v >> UInt64(8 * i)) & 0xFFu64)
         i++
     }
     return out
@@ -251,18 +251,18 @@ public func argon2idHash(password: Array<Byte>, salt: Array<Byte>, memKib: Int64
     // H0 = BLAKE2b( LE32(p) ‖ LE32(dkLen) ‖ LE32(m) ‖ LE32(t) ‖ LE32(version) ‖ LE32(type)
     //               ‖ LE32(|pwd|) ‖ pwd ‖ LE32(|salt|) ‖ salt ‖ LE32(0) ‖ LE32(0) )
     var pre = ArrayList<Array<Byte>>()
-    pre.append(u32LE(parallelism))
-    pre.append(u32LE(dkLen))
-    pre.append(u32LE(memKib))
-    pre.append(u32LE(timeCost))
-    pre.append(u32LE(ARGON2_VERSION_NUM))
-    pre.append(u32LE(ARGON2_TYPE_ID))
-    pre.append(u32LE(password.size))
-    pre.append(password)
-    pre.append(u32LE(salt.size))
-    pre.append(salt)
-    pre.append(u32LE(0)) // secret 长度 0
-    pre.append(u32LE(0)) // associated data 长度 0
+    pre.add(u32LE(parallelism))
+    pre.add(u32LE(dkLen))
+    pre.add(u32LE(memKib))
+    pre.add(u32LE(timeCost))
+    pre.add(u32LE(ARGON2_VERSION_NUM))
+    pre.add(u32LE(ARGON2_TYPE_ID))
+    pre.add(u32LE(password.size))
+    pre.add(password)
+    pre.add(u32LE(salt.size))
+    pre.add(salt)
+    pre.add(u32LE(0)) // secret 长度 0
+    pre.add(u32LE(0)) // associated data 长度 0
     let h0 = blake2b(concatList(pre), 64)
 
     // 2) 内存布局：m' = 4*p*floor(m/(4p)) 块；lanes=p，每 lane 有 laneLength 块。
@@ -509,13 +509,17 @@ func gbRound(v: Array<UInt64>, i0: Int64, i1: Int64, i2: Int64, i3: Int64, i4: I
 
 // gb —— Argon2 的 GB 函数（BLAKE2b G 的变体，含 64 位低 32 位乘法项）。
 func gb(v: Array<UInt64>, a: Int64, b: Int64, c: Int64, d: Int64): Unit {
-    v[a] = v[a] + v[b] + 2u64 * lo32(v[a]) * lo32(v[b])
+    var mulAB = lo32(v[a]) * lo32(v[b])
+    v[a] = wrappingAddU64(wrappingAddU64(v[a], v[b]), wrappingAddU64(mulAB, mulAB))
     v[d] = rotr64(v[d] ^ v[a], 32)
-    v[c] = v[c] + v[d] + 2u64 * lo32(v[c]) * lo32(v[d])
+    var mulCD = lo32(v[c]) * lo32(v[d])
+    v[c] = wrappingAddU64(wrappingAddU64(v[c], v[d]), wrappingAddU64(mulCD, mulCD))
     v[b] = rotr64(v[b] ^ v[c], 24)
-    v[a] = v[a] + v[b] + 2u64 * lo32(v[a]) * lo32(v[b])
+    mulAB = lo32(v[a]) * lo32(v[b])
+    v[a] = wrappingAddU64(wrappingAddU64(v[a], v[b]), wrappingAddU64(mulAB, mulAB))
     v[d] = rotr64(v[d] ^ v[a], 16)
-    v[c] = v[c] + v[d] + 2u64 * lo32(v[c]) * lo32(v[d])
+    mulCD = lo32(v[c]) * lo32(v[d])
+    v[c] = wrappingAddU64(wrappingAddU64(v[c], v[d]), wrappingAddU64(mulCD, mulCD))
     v[b] = rotr64(v[b] ^ v[c], 63)
 }
 
@@ -565,7 +569,7 @@ func genAddresses(pass: Int64, lane: Int64, slice: Int64, blocks: Int64, paralle
 func putU64LE(dst: Array<Byte>, off: Int64, v: UInt64): Unit {
     var i = 0
     while (i < 8) {
-        dst[off + i] = Byte((v >> UInt64(8 * i)) & 0xFFu64)
+        dst[off + i] = UInt8((v >> UInt64(8 * i)) & 0xFFu64)
         i++
     }
 }

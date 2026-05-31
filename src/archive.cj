@@ -5,7 +5,6 @@
 package unicodex
 
 import std.fs.*
-import std.io.*
 import std.collection.*
 
 // UcxArchive —— open() 返回的句柄。
@@ -72,7 +71,7 @@ public class UcxArchive {
             if (!valid) {
                 allValid = false
             }
-            entries.append(IntegrityEntry(me.name, me.digest, actual, valid))
+            entries.add(IntegrityEntry(me.name, me.digest, actual, valid))
             i++
         }
         return IntegrityResult(allValid, entries.toArray())

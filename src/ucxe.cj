@@ -41,8 +41,8 @@ public func isUcxe(data: Array<Byte>): Bool {
     if (data.size < 4) {
         return false
     }
-    return data[0] == UCXE_MAGIC[0] && data[1] == UCXE_MAGIC[1]
-        && data[2] == UCXE_MAGIC[2] && data[3] == UCXE_MAGIC[3]
+    return (data[0] == UCXE_MAGIC[0] && data[1] == UCXE_MAGIC[1] &&
+        data[2] == UCXE_MAGIC[2] && data[3] == UCXE_MAGIC[3])
 }
 
 // tagLenForAlgo —— 各算法的 tag 长度。

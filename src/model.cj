@@ -9,12 +9,12 @@ import stdx.encoding.json.*
 // --- Codex（metadata/codex.json）---
 
 public class Title {
-    public let main: String
+    public let `main`: String
     public let subtitle: ?String
     public let original: ?String
     public let short: ?String
-    init(main: String, subtitle: ?String, original: ?String, short: ?String) {
-        this.main = main
+    init(`main`: String, subtitle: ?String, original: ?String, short: ?String) {
+        this.`main` = `main`
         this.subtitle = subtitle
         this.original = original
         this.short = short

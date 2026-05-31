@@ -11,10 +11,10 @@ func rotl32(x: UInt32, n: UInt32): UInt32 {
 
 // quarterRound —— ChaCha 的 1/4 轮，作用于状态数组 st 的 a,b,c,d 索引。
 func quarterRound(st: Array<UInt32>, a: Int64, b: Int64, c: Int64, d: Int64): Unit {
-    st[a] = st[a] + st[b]; st[d] = rotl32(st[d] ^ st[a], 16)
-    st[c] = st[c] + st[d]; st[b] = rotl32(st[b] ^ st[c], 12)
-    st[a] = st[a] + st[b]; st[d] = rotl32(st[d] ^ st[a], 8)
-    st[c] = st[c] + st[d]; st[b] = rotl32(st[b] ^ st[c], 7)
+    st[a] = wrappingAddU32(st[a], st[b]); st[d] = rotl32(st[d] ^ st[a], 16)
+    st[c] = wrappingAddU32(st[c], st[d]); st[b] = rotl32(st[b] ^ st[c], 12)
+    st[a] = wrappingAddU32(st[a], st[b]); st[d] = rotl32(st[d] ^ st[a], 8)
+    st[c] = wrappingAddU32(st[c], st[d]); st[b] = rotl32(st[b] ^ st[c], 7)
 }
 
 // u32FromLE —— 从 data[off] 读小端 u32。
@@ -63,11 +63,11 @@ func chachaBlock(key: Array<Byte>, counter: UInt32, nonce: Array<Byte>): Array<B
     let out = Array<Byte>(64, repeat: 0)
     var j = 0
     while (j < 16) {
-        let v = working[j] + st[j]
-        out[j * 4] = Byte(v & 0xFFu32)
-        out[j * 4 + 1] = Byte((v >> 8) & 0xFFu32)
-        out[j * 4 + 2] = Byte((v >> 16) & 0xFFu32)
-        out[j * 4 + 3] = Byte((v >> 24) & 0xFFu32)
+        let v = wrappingAddU32(working[j], st[j])
+        out[j * 4] = UInt8(v & 0xFFu32)
+        out[j * 4 + 1] = UInt8((v >> 8) & 0xFFu32)
+        out[j * 4 + 2] = UInt8((v >> 16) & 0xFFu32)
+        out[j * 4 + 3] = UInt8((v >> 24) & 0xFFu32)
         j++
     }
     return out
@@ -85,7 +85,7 @@ func chacha20Xor(key: Array<Byte>, nonce: Array<Byte>, initialCounter: UInt32, d
             out[off + i] = data[off + i] ^ ks[i]
             i++
         }
-        counter = counter + 1u32
+        counter = wrappingAddU32(counter, 1u32)
         off += 64
     }
     return out
@@ -141,7 +141,7 @@ func poly1305Mac(key: Array<Byte>, msg: Array<Byte>): Array<Byte> {
         h1 += (UInt64(t1) >> 2) & 0x3ffffff
         h2 += (UInt64(t2) >> 4) & 0x3ffffff
         h3 += (UInt64(t3) >> 6) & 0x3ffffff
-        h4 += (UInt64(t4) >> 8) | (UInt64(block[16]) << 16)
+        h4 += (UInt64(t4) >> 8) | (UInt64(block[16]) << 24)
 
         // h *= r （带 5 的折叠约简）。
         let d0 = h0 * r0 + h1 * s4 + h2 * s3 + h3 * s2 + h4 * s1
@@ -203,10 +203,10 @@ func poly1305Mac(key: Array<Byte>, msg: Array<Byte>): Array<Byte> {
     var g3 = h3 + carry
     carry = g3 >> 26
     g3 = g3 & 0x3ffffff
-    var g4 = h4 + carry - (1u64 << 26)
+    var g4 = wrappingSubU64(h4 + carry, 1u64 << 26)
 
-    // 若 g4 未发生借位（最高位为 0，即 h ≥ p）则用 g（= h - p），否则用 h。
-    // UInt64 减法在借位时回绕，使最高位变 1，据此判断。
+    // 若 g4 未发生借位（最高位为 0，即 h >= p）则用 g（= h - p），否则用 h。
+    // wrappingSubU64 在借位时回绕使最高位变 1，据此判断。
     let useG = (g4 >> 63) == 0
     if (useG) {
         h0 = g0; h1 = g1; h2 = g2; h3 = g3; h4 = g4 & 0x3ffffff
@@ -255,10 +255,10 @@ func u32FromLE17(data: Array<Byte>, off: Int64): UInt32 {
 
 // writeU32LE —— 把 u32 小端写入 dst[off]。
 func writeU32LE(dst: Array<Byte>, off: Int64, v: UInt32): Unit {
-    dst[off] = Byte(v & 0xFFu32)
-    dst[off + 1] = Byte((v >> 8) & 0xFFu32)
-    dst[off + 2] = Byte((v >> 16) & 0xFFu32)
-    dst[off + 3] = Byte((v >> 24) & 0xFFu32)
+    dst[off] = UInt8(v & 0xFFu32)
+    dst[off + 1] = UInt8((v >> 8) & 0xFFu32)
+    dst[off + 2] = UInt8((v >> 16) & 0xFFu32)
+    dst[off + 3] = UInt8((v >> 24) & 0xFFu32)
 }
 
 // pad16 —— Poly1305 over AEAD 用：返回长度补到 16 倍数所需的 0 字节数对应的填充。
@@ -275,7 +275,7 @@ func u64LE(v: Int64): Array<Byte> {
     let out = Array<Byte>(8, repeat: 0)
     var i = 0
     while (i < 8) {
-        out[i] = Byte((v >> (8 * i)) & 0xFF)
+        out[i] = UInt8((v >> (8 * i)) & 0xFF)
         i++
     }
     return out

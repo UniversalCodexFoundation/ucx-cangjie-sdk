@@ -26,7 +26,7 @@ func bigMul(a: Array<Byte>, b: Array<Byte>): Array<Byte> {
     let res = Array<Byte>(64, repeat: 0)
     var k = 0
     while (k < 64) {
-        res[k] = Byte(out[k] & 0xFF)
+        res[k] = UInt8(out[k] & 0xFF)
         k++
     }
     return res
@@ -107,7 +107,7 @@ func reduceOnceModP(acc: Array<Int64>): Array<Byte> {
     let res = Array<Byte>(32, repeat: 0)
     var k = 0
     while (k < 32) {
-        res[k] = Byte(acc[k] & 0xFF)
+        res[k] = UInt8(acc[k] & 0xFF)
         k++
     }
     if (bigGE(res, P_BYTES)) {
@@ -144,7 +144,7 @@ func bigSub(a: Array<Byte>, b: Array<Byte>): Array<Byte> {
         } else {
             borrow = 0
         }
-        out[i] = Byte(cur)
+        out[i] = UInt8(cur)
         i++
     }
     return out
@@ -242,7 +242,7 @@ func subL(r: Array<Byte>): Unit {
         } else {
             borrow = 0
         }
-        r[i] = Byte(cur)
+        r[i] = UInt8(cur)
         i++
     }
 }

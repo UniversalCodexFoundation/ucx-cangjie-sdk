@@ -49,24 +49,26 @@ func fcopy(a: Array<Int64>): Array<Int64> {
     return r
 }
 
+// fLoadLE —— 从字节数组 off 位置开始读 n 个字节组成小端整数。
+func fLoadLE(bytes: Array<Byte>, off: Int64, n: Int64): Int64 {
+    var v: Int64 = 0
+    var i = 0
+    while (i < n) {
+        v = v | (Int64(bytes[off + i]) << (8 * i))
+        i++
+    }
+    return v
+}
+
 // fromBytes —— 32 字节小端 → 域元素（5 肢体）。
 func fFromBytes(bytes: Array<Byte>): Array<Int64> {
     // 读 256 位小端整数到 4 个 u64，再拆成 5 个 51 位肢体。
-    let load = func(off: Int64, n: Int64): Int64 {
-        var v: Int64 = 0
-        var i = 0
-        while (i < n) {
-            v = v | (Int64(bytes[off + i]) << (8 * i))
-            i++
-        }
-        return v
-    }
     let r = Array<Int64>(5, repeat: 0)
-    r[0] = load(0, 8) & F_MASK
-    r[1] = (load(6, 8) >> 3) & F_MASK
-    r[2] = (load(12, 8) >> 6) & F_MASK
-    r[3] = (load(19, 8) >> 1) & F_MASK
-    r[4] = (load(24, 8) >> 12) & F_MASK
+    r[0] = fLoadLE(bytes, 0, 8) & F_MASK
+    r[1] = (fLoadLE(bytes, 6, 8) >> 3) & F_MASK
+    r[2] = (fLoadLE(bytes, 12, 8) >> 6) & F_MASK
+    r[3] = (fLoadLE(bytes, 19, 8) >> 1) & F_MASK
+    r[4] = (fLoadLE(bytes, 24, 8) >> 12) & F_MASK
     return r
 }
 
@@ -124,7 +126,7 @@ func fToBytes(h: Array<Int64>): Array<Byte> {
         acc = acc | (finalLimbs[limb] << accBits)
         accBits += 51
         while (accBits >= 8 && bytePos < 32) {
-            outBits[bytePos] = Byte(acc & 0xFF)
+            outBits[bytePos] = UInt8(acc & 0xFF)
             acc = acc >> 8
             accBits -= 8
             bytePos++
@@ -132,7 +134,7 @@ func fToBytes(h: Array<Int64>): Array<Byte> {
         limb++
     }
     while (bytePos < 32) {
-        outBits[bytePos] = Byte(acc & 0xFF)
+        outBits[bytePos] = UInt8(acc & 0xFF)
         acc = acc >> 8
         bytePos++
     }
@@ -214,7 +216,7 @@ func fToBytesRaw(h: Array<Int64>): Array<Byte> {
         acc = acc | ((r[limb] & F_MASK) << accBits)
         accBits += 51
         while (accBits >= 8 && bytePos < 32) {
-            outBits[bytePos] = Byte(acc & 0xFF)
+            outBits[bytePos] = UInt8(acc & 0xFF)
             acc = acc >> 8
             accBits -= 8
             bytePos++
@@ -222,7 +224,7 @@ func fToBytesRaw(h: Array<Int64>): Array<Byte> {
         limb++
     }
     while (bytePos < 32) {
-        outBits[bytePos] = Byte(acc & 0xFF)
+        outBits[bytePos] = UInt8(acc & 0xFF)
         acc = acc >> 8
         bytePos++
     }
@@ -233,12 +235,6 @@ func fsquare(a: Array<Int64>): Array<Int64> {
     return fmul(a, a)
 }
 
-// finvert —— 域求逆 a^(p-2) mod p（p-2 = 2^255 - 21）。
-// 为简单与可审查，直接用通用平方-乘幂（指数以 32 字节小端给出）。
-func finvert(a: Array<Int64>): Array<Int64> {
-    return fpow(a, PM2_EXP)
-}
-
 // p-2 = 2^255 - 21，小端 32 字节（0x7f...ffeb）。
 let PM2_EXP: Array<Byte> = [
     0xebu8, 0xffu8, 0xffu8, 0xffu8, 0xffu8, 0xffu8, 0xffu8, 0xffu8,
@@ -246,6 +242,12 @@ let PM2_EXP: Array<Byte> = [
     0xffu8, 0xffu8, 0xffu8, 0xffu8, 0xffu8, 0xffu8, 0xffu8, 0xffu8,
     0xffu8, 0xffu8, 0xffu8, 0xffu8, 0xffu8, 0xffu8, 0xffu8, 0x7fu8
 ]
+
+// finvert —— 域求逆 a^(p-2) mod p（p-2 = 2^255 - 21）。
+// 为简单与可审查，直接用通用平方-乘幂（指数以 32 字节小端给出）。
+func finvert(a: Array<Int64>): Array<Int64> {
+    return fpow(a, PM2_EXP)
+}
 
 // ===== 曲线点（扩展坐标 X,Y,Z,T） =====
 
@@ -373,17 +375,6 @@ func sqrtM1(): Array<Int64> {
     return fFromBytes(SQRT_M1_BYTES)
 }
 
-// powP58 —— a^((p-5)/8) mod p。
-func powP58(a: Array<Int64>): Array<Int64> {
-    // (p-5)/8 的加法链。复用与求逆相似的链，末尾少 3 次平方。
-    // 这里用通用平方-乘（基于 (p-5)/8 的二进制）以保证正确（慢但可审查）。
-    // (p-5)/8 = 2^252 - 3。
-    var r = fcopy(a)
-    // 计算 a^(2^252 - 3)。用链：t = a^(2^250-1) 后再处理。
-    // 为可审查，直接用 fpow 通用幂（指数以字节给出）。
-    return fpow(a, P58_EXP)
-}
-
 // (p-5)/8 = 2^252 - 3，小端 32 字节。
 let P58_EXP: Array<Byte> = [
     0xfdu8, 0xffu8, 0xffu8, 0xffu8, 0xffu8, 0xffu8, 0xffu8, 0xffu8,
@@ -391,6 +382,11 @@ let P58_EXP: Array<Byte> = [
     0xffu8, 0xffu8, 0xffu8, 0xffu8, 0xffu8, 0xffu8, 0xffu8, 0xffu8,
     0xffu8, 0xffu8, 0xffu8, 0xffu8, 0xffu8, 0xffu8, 0xffu8, 0x0fu8
 ]
+
+// powP58 —— a^((p-5)/8) mod p。
+func powP58(a: Array<Int64>): Array<Int64> {
+    return fpow(a, P58_EXP)
+}
 
 // fpow —— 通用域幂（平方-乘），exp 为 32 字节小端指数。
 func fpow(base: Array<Int64>, exp: Array<Byte>): Array<Int64> {
@@ -465,6 +461,6 @@ func compressPoint(p: Point): Array<Byte> {
     let out = fToBytes(y)
     let xBytes = fToBytes(x)
     // 设置符号位 = x 的最低位。
-    out[31] = out[31] | Byte((Int64(xBytes[0]) & 1) << 7)
+    out[31] = out[31] | UInt8((Int64(xBytes[0]) & 1) << 7)
     return out
 }

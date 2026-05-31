@@ -33,7 +33,7 @@ class ConformanceTests {
     func t1Codex(): Unit {
         let arc = openBytes(readFixture("sample.ucx"))
         @Assert(arc.codex.ucxId, "urn:ucx:fe944340-2d18-4346-ba19-f291e7b00604")
-        @Assert(arc.codex.title.main, "Sample Novel")
+        @Assert(arc.codex.title.`main`, "Sample Novel")
         @Assert(arc.codex.creators[0].name, "UCX Team")
         @Assert(arc.codex.creators[0].role, "author")
         @Assert(arc.codex.language, "en")

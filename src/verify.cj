@@ -80,7 +80,7 @@ func verifyLayer1(zip: ZipArchive): (Bool, Bool, Array<L1SignerResult>) {
     while (i < zip.entries.size) {
         let n = zip.entries[i].name
         if (startsWith(n, "META-INF/signatures/") && endsWith(n, ".SF")) {
-            sfNames.append(n)
+            sfNames.add(n)
         }
         i++
     }
@@ -102,7 +102,7 @@ func verifyLayer1(zip: ZipArchive): (Bool, Bool, Array<L1SignerResult>) {
         let sfName = sfNames[j]
         let signerId = stemOf(sfName) // 文件名去目录与 .SF
         let r = verifyOneL1Signer(zip, signerId, manifestDigest)
-        results.append(r)
+        results.add(r)
         if (!r.valid) {
             allValid = false
         }
@@ -344,7 +344,7 @@ func chunkedBlake3(protected: Array<Byte>): Array<Byte> {
     if (protected.size == 0) {
         // 一个空块。
         let cd = blake3(concat3([L2_CHUNK_PREFIX], u32LE(0), Array<Byte>(0, repeat: 0)))
-        chunkDigests.append(cd)
+        chunkDigests.add(cd)
     } else {
         while (off < protected.size) {
             var endOff = off + CHUNK_SIZE
@@ -355,7 +355,7 @@ func chunkedBlake3(protected: Array<Byte>): Array<Byte> {
             // chunk_digest = BLAKE3( 0xA5 ‖ u32_le(len) ‖ chunk )。
             var input = concatBytes([L2_CHUNK_PREFIX], u32LE(chunk.size))
             input = concatBytes(input, chunk)
-            chunkDigests.append(blake3(input))
+            chunkDigests.add(blake3(input))
             off = endOff
         }
     }
@@ -371,10 +371,10 @@ func chunkedBlake3(protected: Array<Byte>): Array<Byte> {
 
 // patchU32LE —— 就地把 dst[off..off+4] 写为小端 v。
 func patchU32LE(dst: Array<Byte>, off: Int64, v: Int64): Unit {
-    dst[off] = Byte(v & 0xFF)
-    dst[off + 1] = Byte((v >> 8) & 0xFF)
-    dst[off + 2] = Byte((v >> 16) & 0xFF)
-    dst[off + 3] = Byte((v >> 24) & 0xFF)
+    dst[off] = UInt8(v & 0xFF)
+    dst[off + 1] = UInt8((v >> 8) & 0xFF)
+    dst[off + 2] = UInt8((v >> 16) & 0xFF)
+    dst[off + 3] = UInt8((v >> 24) & 0xFF)
 }
 
 // --- 公共辅助 ---
@@ -404,7 +404,7 @@ func mergeSigners(l1: Array<L1SignerResult>, l2: Array<L2SignerResult>): Array<S
             }
             j++
         }
-        out.append(Signer(s1.signerId, cn, fp, ct, s1.valid, l2Valid))
+        out.add(Signer(s1.signerId, cn, fp, ct, s1.valid, l2Valid))
         i++
     }
     // 若只有 L2（无 L1 signer），也补一个匿名条目。
@@ -412,7 +412,7 @@ func mergeSigners(l1: Array<L1SignerResult>, l2: Array<L2SignerResult>): Array<S
         var k = 0
         while (k < l2.size) {
             let s2 = l2[k]
-            out.append(Signer("", s2.subjectCn, s2.fingerprint, s2.certType, false, s2.valid))
+            out.add(Signer("", s2.subjectCn, s2.fingerprint, s2.certType, false, s2.valid))
             k++
         }
     }
@@ -584,12 +584,12 @@ func endsWith(s: String, suffix: String): Bool {
 func stemOf(path: String): String {
     // 去目录。
     var name = path
-    let slash = lastIndexOfChar(path, '/')
+    let slash = lastIndexOfChar(path, r'/')
     if (slash >= 0) {
         name = path[(slash + 1)..path.size]
     }
     // 去最后一个 '.' 之后。
-    let dot = lastIndexOfChar(name, '.')
+    let dot = lastIndexOfChar(name, r'.')
     if (dot >= 0) {
         name = name[0..dot]
     }

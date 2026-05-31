@@ -42,7 +42,7 @@ public func parseCodex(bytes: Array<Byte>): Codex {
             var i = 0
             while (i < arr.size()) {
                 let c = asObject(arr[i])
-                creators.append(Creator(
+                creators.add(Creator(
                     objGetString(c, "name"),
                     objGetString(c, "role"),
                     objGetStringOpt(c, "signature_ref")
@@ -81,7 +81,7 @@ public func parseStructure(bytes: Array<Byte>): Structure {
         case Some(arr) =>
             var i = 0
             while (i < arr.size()) {
-                nodes.append(parseNode(arr[i]))
+                nodes.add(parseNode(arr[i]))
                 i++
             }
         case None => throw ParseException("struct.structure missing")
@@ -101,7 +101,7 @@ func parseNode(v: JsonValue): StructureNode {
             var kids = ArrayList<StructureNode>()
             var i = 0
             while (i < arr.size()) {
-                kids.append(parseNode(arr[i]))
+                kids.add(parseNode(arr[i]))
                 i++
             }
             children = kids.toArray()
@@ -135,7 +135,7 @@ func flattenNode(node: StructureNode, out: ArrayList<Chapter>): Unit {
     match (node.file) {
         case Some(f) =>
             // 叶子：归档内绝对路径 content/{file}。
-            out.append(Chapter(node.title, f, "content/${f}"))
+            out.add(Chapter(node.title, f, "content/${f}"))
         case None => ()
     }
     match (node.children) {
@@ -169,7 +169,7 @@ public func parseManifest(bytes: Array<Byte>): Manifest {
     let ucxVersion = mapGetOr(mainAttrs, "UCX-Version", "")
     let hashAlgorithm = mapGetOr(mainAttrs, "Hash-Algorithm", "BLAKE3")
     var createdBy: ?String = None
-    if (mainAttrs.containsKey("Created-By")) {
+    if (mainAttrs.contains("Created-By")) {
         createdBy = mainAttrs.get("Created-By")
     }
     if (manifestVersion.isEmpty()) {
@@ -188,7 +188,7 @@ public func parseManifest(bytes: Array<Byte>): Manifest {
             continue
         }
         let attrs = parseAttrs(s)
-        if (!attrs.containsKey("Name")) {
+        if (!attrs.contains("Name")) {
             i++
             continue
         }
@@ -200,10 +200,10 @@ public func parseManifest(bytes: Array<Byte>): Manifest {
         let digest = mapGetOr(attrs, digestKey, "")
         let encrypted = mapGetOr(attrs, "Encrypted", "") == "true"
         var originalSize: ?Int64 = None
-        if (attrs.containsKey("Original-Size")) {
+        if (attrs.contains("Original-Size")) {
             originalSize = parseIntSafe(mapGetOr(attrs, "Original-Size", "0"))
         }
-        entries.append(ManifestEntry(name, size, digest, encrypted, originalSize))
+        entries.add(ManifestEntry(name, size, digest, encrypted, originalSize))
         i++
     }
 
@@ -216,7 +216,7 @@ func checkUcxMajor(version: String): Unit {
         return
     }
     // 取第一个 '.' 之前的部分作为 MAJOR。
-    let dotIdx = indexOfChar(version, '.')
+    let dotIdx = indexOfChar(version, r'.')
     var majorStr = version
     if (dotIdx >= 0) {
         majorStr = version[0..dotIdx]
@@ -240,7 +240,7 @@ func splitSections(text: String): Array<String> {
         if (line.isEmpty()) {
             // 段落边界。
             let sec = cur.toString()
-            out.append(sec)
+            out.add(sec)
             cur = StringBuilder()
         } else {
             cur.append(line)
@@ -251,7 +251,7 @@ func splitSections(text: String): Array<String> {
     // 末段。
     let last = cur.toString()
     if (!last.isEmpty()) {
-        out.append(last)
+        out.add(last)
     }
     return out.toArray()
 }
@@ -264,14 +264,14 @@ func splitLines(text: String): Array<String> {
     var i = 0
     while (i < chars.size) {
         if (chars[i] == r'\n') {
-            out.append(sb.toString())
+            out.add(sb.toString())
             sb = StringBuilder()
         } else {
             sb.append(chars[i])
         }
         i++
     }
-    out.append(sb.toString())
+    out.add(sb.toString())
     return out.toArray()
 }
 
@@ -296,7 +296,7 @@ func parseAttrs(section: String): HashMap<String, String> {
 }
 
 func mapGetOr(map: HashMap<String, String>, key: String, def: String): String {
-    if (map.containsKey(key)) {
+    if (map.contains(key)) {
         return map[key]
     }
     return def

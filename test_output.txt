@@ -1,0 +1,988 @@
+78
+7878
+7878
+
+7
+passed: 0, failed: 0                  0% [--------------------]  0/10 (00:00:00) 878
+
+
+
+7📦 group unicodex                     40% [||||||||------------]      (00:00:00)
+🧪 test ConformanceTests.t5Signatures                                 (00:00:00)
+
+passed: 4, failed: 0                 40% [||||||||------------]  4/10 (00:00:01) 878
+
+
+
+7📦 group unicodex                     40% [||||||||------------]      (00:00:00)
+🧪 test ConformanceTests.t5Signatures                                 (00:00:00)
+
+passed: 4, failed: 0                 40% [||||||||------------]  4/10 (00:00:01) 878
+
+
+
+7📦 group unicodex                     40% [||||||||------------]      (00:00:01)
+🧪 test ConformanceTests.t5Signatures                                 (00:00:01)
+
+passed: 4, failed: 0                 40% [||||||||------------]  4/10 (00:00:01) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:01)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:00)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:02) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:01)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:00)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:02) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:02)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:00)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:02) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:02)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:01)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:03) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:02)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:01)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:03) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:03)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:01)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:03) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:03)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:02)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:04) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:03)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:02)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:04) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:04)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:02)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:04) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:04)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:03)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:05) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:04)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:03)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:05) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:05)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:04)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:06) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:05)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:04)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:06) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:06)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:04)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:06) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:06)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:05)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:07) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:06)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:05)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:07) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:07)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:05)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:07) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:07)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:06)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:08) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:07)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:06)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:08) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:08)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:06)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:08) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:08)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:07)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:09) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:08)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:07)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:09) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:09)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:07)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:09) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:09)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:08)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:10) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:09)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:08)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:10) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:10)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:09)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:11) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:10)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:09)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:11) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:11)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:09)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:11) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:11)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:10)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:12) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:11)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:10)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:12) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:12)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:10)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:12) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:12)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:11)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:13) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:12)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:11)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:13) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:13)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:11)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:13) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:13)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:12)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:14) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:13)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:12)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:14) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:14)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:12)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:14) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:14)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:13)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:15) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:14)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:13)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:15) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:15)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:14)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:16) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:15)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:14)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:16) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:16)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:14)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:16) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:16)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:15)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:17) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:16)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:15)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:17) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:17)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:15)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:17) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:17)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:16)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:18) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:17)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:16)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:18) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:18)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:16)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:18) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:18)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:17)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:19) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:18)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:17)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:19) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:19)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:17)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:19) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:19)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:18)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:20) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:19)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:18)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:20) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:20)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:19)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:21) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:20)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:19)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:21) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:21)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:19)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:21) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:21)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:20)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:22) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:21)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:20)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:22) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:22)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:20)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:22) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:22)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:21)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:23) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:22)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:21)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:23) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:23)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:21)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:23) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:23)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:22)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:24) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:23)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:22)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:24) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:24)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:22)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:24) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:24)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:23)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:25) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:24)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:23)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:25) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:25)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:24)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:26) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:25)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:24)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:26) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:26)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:24)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:26) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:26)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:25)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:27) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:26)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:25)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:27) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:27)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:25)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:27) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:27)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:26)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:28) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:27)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:26)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:28) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:28)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:26)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:28) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:28)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:27)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:29) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:28)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:27)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:29) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:29)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:27)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:29) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:29)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:28)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:30) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:29)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:28)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:30) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:30)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:29)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:31) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:30)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:29)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:31) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:31)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:29)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:31) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:31)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:30)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:32) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:31)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:30)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:32) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:32)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:30)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:32) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:32)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:31)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:33) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:32)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:31)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:33) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:33)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:31)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:33) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:33)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:32)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:34) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:33)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:32)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:34) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:34)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:32)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:34) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:34)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:33)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:35) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:34)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:33)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:35) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:35)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:34)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:36) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:35)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:34)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:36) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:36)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:34)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:36) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:36)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:35)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:37) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:36)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:35)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:37) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:37)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:35)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:37) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:37)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:36)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:38) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:37)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:36)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:38) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:38)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:36)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:38) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:38)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:37)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:39) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:38)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:37)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:39) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:39)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:38)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:40) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:39)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:38)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:40) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:39)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:38)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:40) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:40)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:39)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:41) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:40)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:39)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:41) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:41)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:39)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:41) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:41)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:40)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:42) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:41)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:40)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:42) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:42)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:40)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:42) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:42)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:41)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:43) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:42)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:41)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:43) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:43)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:41)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:43) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:43)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:42)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:44) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:43)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:42)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:44) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:44)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:43)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:44) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:44)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:43)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:45) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:45)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:43)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:45) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:45)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:44)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:46) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:45)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:44)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:46) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:46)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:44)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:46) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:46)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:45)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:47) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:46)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:45)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:47) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:47)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:45)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:47) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:47)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:46)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:48) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:47)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:46)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:48) 878
+
+
+
+7📦 group unicodex                     80% [||||||||||||||||----] ✗    (00:00:48)
+🧪 test ConformanceTests.t9Passphrase                                 (00:00:46)
+   ERROR unicodex.ConformanceTests.t8ChaCha             
+passed: 7, failed: 1                 80% [||||||||||||||||----]  8/10 (00:00:48) 8--------------------------------------------------------------------------------------------------
+TP: unicodex, time elapsed: 48221424300 ns, RESULT:
+    TCS: ConformanceTests, time elapsed: 48221424300 ns, RESULT:
+    [ PASSED ] CASE: t1Codex (1319700 ns)
+    [ PASSED ] CASE: t2Chapters (554900 ns)
+    [ PASSED ] CASE: t3ChapterText (542900 ns)
+    [ PASSED ] CASE: t4Integrity (1122200 ns)
+    [ PASSED ] CASE: t5Signatures (1233520300 ns)
+    [ PASSED ] CASE: t6Unsigned (756600 ns)
+    [ PASSED ] CASE: t7AesGcm (1435300 ns)
+    [ PASSED ] CASE: t9Passphrase (46936713200 ns)
+    [ PASSED ] CASE: t10Tampered (1295000 ns)
+    [ ERROR  ] CASE: t8ChaCha (39958900 ns)
+    REASON: An exception has occurred:Exception: decryption failed
+	at unicodex.UcxException.init(std.core.String)(G:\OpencodeProjects\DanMoNovel\Unicodex\sdk\cangjie\src\errors.cj:11)
+	at unicodex.DecryptionException.init()(G:\OpencodeProjects\DanMoNovel\Unicodex\sdk\cangjie\src\errors.cj:46)
+	at unicodex.chacha20Poly1305Decrypt(std.core.Array<...>, std.core.Array<...>, std.core.Array<...>, std.core.Array<...>, std.core.Array<...>)(G:\OpencodeProjects\DanMoNovel\Unicodex\sdk\cangjie\src\chacha20.cj:305)
+	at unicodex.decryptUcxeWithRawKey(unicodex.UcxeHeader, std.core.Array<...>)(G:\OpencodeProjects\DanMoNovel\Unicodex\sdk\cangjie\src\ucxe.cj:258)
+	at unicodex.decryptWithKey(std.core.Array<...>, std.core.Array<...>)(G:\OpencodeProjects\DanMoNovel\Unicodex\sdk\cangjie\src\ucxe.cj:291)
+	at unicodex/test.ConformanceTests.t8ChaCha()(G:\OpencodeProjects\DanMoNovel\Unicodex\sdk\cangjie\src\conformance_test.cj:107)
+	at unicodex/test.ConformanceTests.asTestSuite.lambda.7.lambda.0()(G:\OpencodeProjects\DanMoNovel\Unicodex\sdk\cangjie\src\conformance_test.cj:135)
+Summary: TOTAL: 10
+    PASSED: 9, SKIPPED: 0, ERROR: 1
+    FAILED: 0, listed below:
+            TCS: ConformanceTests, CASE: t8ChaCha
+--------------------------------------------------------------------------------------------------
+Project tests finished, time elapsed: 48237453400 ns, RESULT:
+TP: unicodex.*, time elapsed: 48237392100 ns, RESULT:
+    FAILED:
+    TP: unicodex, time elapsed: 48221424300 ns, RESULT:
+        TCS: ConformanceTests, time elapsed: 48221424300 ns, RESULT:
+        [ ERROR  ] CASE: t8ChaCha (39958900 ns)
+Summary: TOTAL: 10
+    PASSED: 9, SKIPPED: 0, ERROR: 1
+    FAILED: 0
+--------------------------------------------------------------------------------------------------
+Error: cjpm test failed
+78

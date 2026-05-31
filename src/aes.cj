@@ -32,7 +32,7 @@ func buildInvSbox(): Array<Byte> {
     let inv = Array<Byte>(256, repeat: 0)
     var i = 0
     while (i < 256) {
-        inv[Int64(AES_SBOX[i])] = Byte(i)
+        inv[Int64(AES_SBOX[i])] = UInt8(i)
         i++
     }
     return inv

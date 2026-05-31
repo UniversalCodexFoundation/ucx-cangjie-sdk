@@ -191,7 +191,7 @@ func findValidity(der: Array<Byte>, start: Int64, end: Int64): (String, String) 
             while (!vr.atEnd()) {
                 let (t, ts, te) = vr.readTLV()
                 if (t == DER_UTCTIME || t == DER_GENERALIZEDTIME) {
-                    times.append(String.fromUtf8(sliceBytes(der, ts, te)))
+                    times.add(String.fromUtf8(sliceBytes(der, ts, te)))
                 } else {
                     onlyTimes = false
                     break
@@ -274,7 +274,7 @@ func tryExtractCN(der: Array<Byte>, start: Int64, end: Int64, out: ArrayList<Str
             sawCnOid = true
         } else if (sawCnOid && (tag == 0x0C || tag == 0x13 || tag == 0x16 || tag == 0x14)) {
             // UTF8String(0x0C)/PrintableString(0x13)/IA5String(0x16)/T61String(0x14)。
-            out.append(String.fromUtf8(sliceBytes(der, cs, ce)))
+            out.add(String.fromUtf8(sliceBytes(der, cs, ce)))
             sawCnOid = false
         }
     }

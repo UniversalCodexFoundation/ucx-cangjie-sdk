@@ -4,6 +4,51 @@
 // 全部为纯函数，避免对平台字节序的隐式假设——所有整数读写显式按 LE 或 BE。
 package unicodex
 
+// wrappingAddU32 —— 无溢出的 UInt32 加法（mod 2^32，密码学运算必需）。
+// Cangjie 默认对溢出抛 OverflowException，但 BLAKE3/ChaCha20 等密码算法的
+// 混合函数依赖 mod 2^32 回绕语义，因此用 UInt64 中间值避免溢出。
+public func wrappingAddU32(a: UInt32, b: UInt32): UInt32 {
+    return UInt32((UInt64(a) + UInt64(b)) & 0xFFFFFFFF)
+}
+
+// wrappingAddU64 —— 无溢出的 UInt64 加法（mod 2^64，Blake2b/Argon2 必需）。
+// 拆为高低 32 位分别相加并传播进位，结果自然截断到 64 位。
+public func wrappingAddU64(a: UInt64, b: UInt64): UInt64 {
+    let alo = a & 0xFFFFFFFF
+    let ahi = a >> 32
+    let blo = b & 0xFFFFFFFF
+    let bhi = b >> 32
+    let sumlo = alo + blo
+    let carry = sumlo >> 32
+    let rlo = sumlo & 0xFFFFFFFF
+    let rhi = (ahi + bhi + carry) & 0xFFFFFFFF
+    return (rhi << 32) | rlo
+}
+
+// wrappingSubU64 —— 无溢出的 UInt64 减法（mod 2^64）。
+// Cangjie 默认减法下溢抛 OverflowException，但 Poly1305 等需要 mod 2^64 语义。
+// 拆为高低 32 位分别相减并传播借位，结果自然截断到 64 位。
+public func wrappingSubU64(a: UInt64, b: UInt64): UInt64 {
+    if (a >= b) {
+        return a - b
+    }
+    let alo = a & 0xFFFFFFFF
+    let ahi = a >> 32
+    let blo = b & 0xFFFFFFFF
+    let bhi = b >> 32
+    var rlo: UInt64
+    var borrow: UInt64
+    if (alo >= blo) {
+        rlo = alo - blo
+        borrow = 0u64
+    } else {
+        rlo = (alo + 0x100000000) - blo
+        borrow = 1u64
+    }
+    let rhi = (ahi + 0x100000000 - bhi - borrow) & 0xFFFFFFFF
+    return (rhi << 32) | rlo
+}
+
 // sliceBytes —— 返回 data[start, end) 的拷贝（end 独占）。越界即抛 ParseException。
 public func sliceBytes(data: Array<Byte>, start: Int64, end: Int64): Array<Byte> {
     if (start < 0 || end > data.size || start > end) {
@@ -95,20 +140,20 @@ public func readU64LE(data: Array<Byte>, off: Int64): Int64 {
 // u32LE —— 把 Int64 的低 32 位编码为小端 4 字节。
 public func u32LE(v: Int64): Array<Byte> {
     let out = Array<Byte>(4, repeat: 0)
-    out[0] = Byte(v & 0xFF)
-    out[1] = Byte((v >> 8) & 0xFF)
-    out[2] = Byte((v >> 16) & 0xFF)
-    out[3] = Byte((v >> 24) & 0xFF)
+    out[0] = UInt8(v & 0xFF)
+    out[1] = UInt8((v >> 8) & 0xFF)
+    out[2] = UInt8((v >> 16) & 0xFF)
+    out[3] = UInt8((v >> 24) & 0xFF)
     return out
 }
 
 // u32BE —— 把 Int64 的低 32 位编码为大端 4 字节（分块 nonce、L2 chunk 计数用）。
 public func u32BE(v: Int64): Array<Byte> {
     let out = Array<Byte>(4, repeat: 0)
-    out[0] = Byte((v >> 24) & 0xFF)
-    out[1] = Byte((v >> 16) & 0xFF)
-    out[2] = Byte((v >> 8) & 0xFF)
-    out[3] = Byte(v & 0xFF)
+    out[0] = UInt8((v >> 24) & 0xFF)
+    out[1] = UInt8((v >> 16) & 0xFF)
+    out[2] = UInt8((v >> 8) & 0xFF)
+    out[3] = UInt8(v & 0xFF)
     return out
 }
 

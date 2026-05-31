@@ -43,9 +43,9 @@
 # ---------------------------------------------------------------------------
 [dependencies]
 
-[target.x86_64-windows-gnu]
-  [target.x86_64-windows-gnu.bin-dependencies]
-    path-option = ["C:/cangjie-stdx/windows_x86_64_llvm/static/stdx"]
+[target.x86_64-w64-mingw32]
+  [target.x86_64-w64-mingw32.bin-dependencies]
+    path-option = ["D:/cangjie-stdx/windows_x86_64_llvm/static/stdx"]
 
 [target.x86_64-unknown-linux-gnu]
   [target.x86_64-unknown-linux-gnu.bin-dependencies]

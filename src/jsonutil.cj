@@ -6,7 +6,6 @@
 package unicodex
 
 import stdx.encoding.json.*
-import std.collection.*
 
 // jsonParse —— 解析 JSON 文本为 JsonValue。失败抛 ParseException。
 public func jsonParse(text: String): JsonValue {
@@ -27,10 +26,7 @@ public func asObject(v: JsonValue): JsonObject {
 
 // objGet —— 取对象字段，缺失返回 None。
 public func objGet(obj: JsonObject, key: String): ?JsonValue {
-    if (obj.containsKey(key)) {
-        return obj.get(key)
-    }
-    return None
+    return obj.get(key)
 }
 
 // objGetString —— 取对象的字符串字段（必填）；缺失或类型不符抛 ParseException。

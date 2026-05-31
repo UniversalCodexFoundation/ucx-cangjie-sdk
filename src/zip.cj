@@ -154,7 +154,7 @@ class ByteArrayStream {
     }
 
     func write(b: Array<Byte>): Unit {
-        chunks.append(b)
+        chunks.add(b)
         total += b.size
     }
 
@@ -193,8 +193,8 @@ public func parseZip(data: Array<Byte>): ZipArchive {
     var idx = 0
     while (idx < cdCount) {
         // 中央目录文件头签名 PK\x01\x02。
-        if (off + 46 > data.size || data[off] != 0x50 || data[off + 1] != 0x4B
-            || data[off + 2] != 0x01 || data[off + 3] != 0x02) {
+        if (off + 46 > data.size || data[off] != 0x50 || data[off + 1] != 0x4B ||
+            data[off + 2] != 0x01 || data[off + 3] != 0x02) {
             throw ParseException("bad central directory header at ${off}")
         }
         let method = readU16LE(data, off + 10)
@@ -206,7 +206,7 @@ public func parseZip(data: Array<Byte>): ZipArchive {
         let localOffset = readU32LE(data, off + 42)
         let nameBytes = sliceBytes(data, off + 46, off + 46 + nameLen)
         let name = String.fromUtf8(nameBytes)
-        entries.append(ZipEntry(name, method, compSize, uncompSize, localOffset))
+        entries.add(ZipEntry(name, method, compSize, uncompSize, localOffset))
         off = off + 46 + nameLen + extraLen + commentLen
         idx++
     }

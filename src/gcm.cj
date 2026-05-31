@@ -74,7 +74,7 @@ func incCtr(ctr: Array<Byte>): Unit {
     var i = 15
     while (i >= 12) {
         let v = UInt16(ctr[i]) + 1u16
-        ctr[i] = Byte(v & 0xFFu16)
+        ctr[i] = UInt8(v & 0xFFu16)
         if (v <= 0xFFu16) {
             return
         }
@@ -112,8 +112,8 @@ func lenBlock(aadLen: Int64, ctLen: Int64): Array<Byte> {
     let ctBits = ctLen * 8
     var i = 0
     while (i < 8) {
-        out[7 - i] = Byte((aadBits >> (8 * i)) & 0xFF)
-        out[15 - i] = Byte((ctBits >> (8 * i)) & 0xFF)
+        out[7 - i] = UInt8((aadBits >> (8 * i)) & 0xFF)
+        out[15 - i] = UInt8((ctBits >> (8 * i)) & 0xFF)
         i++
     }
     return out

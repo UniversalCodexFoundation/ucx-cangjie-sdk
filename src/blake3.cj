@@ -41,13 +41,13 @@ func rotr32(x: UInt32, n: UInt32): UInt32 {
 
 // b3G —— BLAKE3 的 G 混淆函数，作用于 16 字状态 v 的 a,b,c,d 四个槽位，吸入消息字 mx,my。
 func b3G(v: Array<UInt32>, a: Int64, b: Int64, c: Int64, d: Int64, mx: UInt32, my: UInt32): Unit {
-    v[a] = v[a] + v[b] + mx
+    v[a] = wrappingAddU32(wrappingAddU32(v[a], v[b]), mx)
     v[d] = rotr32(v[d] ^ v[a], 16)
-    v[c] = v[c] + v[d]
+    v[c] = wrappingAddU32(v[c], v[d])
     v[b] = rotr32(v[b] ^ v[c], 12)
-    v[a] = v[a] + v[b] + my
+    v[a] = wrappingAddU32(wrappingAddU32(v[a], v[b]), my)
     v[d] = rotr32(v[d] ^ v[a], 8)
-    v[c] = v[c] + v[d]
+    v[c] = wrappingAddU32(v[c], v[d])
     v[b] = rotr32(v[b] ^ v[c], 7)
 }
 
@@ -238,10 +238,10 @@ func wordsToBytesLE(words: Array<UInt32>): Array<Byte> {
     var i = 0
     while (i < words.size) {
         let w = words[i]
-        out[i * 4] = Byte(w & 0xFFu32)
-        out[i * 4 + 1] = Byte((w >> 8) & 0xFFu32)
-        out[i * 4 + 2] = Byte((w >> 16) & 0xFFu32)
-        out[i * 4 + 3] = Byte((w >> 24) & 0xFFu32)
+        out[i * 4] = UInt8(w & 0xFFu32)
+        out[i * 4 + 1] = UInt8((w >> 8) & 0xFFu32)
+        out[i * 4 + 2] = UInt8((w >> 16) & 0xFFu32)
+        out[i * 4 + 3] = UInt8((w >> 24) & 0xFFu32)
         i++
     }
     return out
@@ -293,7 +293,7 @@ public func blake3(input: Array<Byte>): Array<Byte> {
             end = input.size
         }
         let chunk = sliceBytes(input, start, end)
-        cvs.append(b3ChunkCV(chunk, ci))
+        cvs.add(b3ChunkCV(chunk, ci))
         ci++
     }
 
@@ -306,12 +306,12 @@ public func blake3(input: Array<Byte>): Array<Byte> {
         var next = ArrayList<Array<UInt32>>()
         var i = 0
         while (i + 1 < cvs.size) {
-            next.append(b3ParentCV(cvs[i], cvs[i + 1]))
+            next.add(b3ParentCV(cvs[i], cvs[i + 1]))
             i += 2
         }
         // 奇数个：最后一个直接上浮（BLAKE3 左满树规则）。
         if (i < cvs.size) {
-            next.append(cvs[i])
+            next.add(cvs[i])
         }
         cvs = next
     }
