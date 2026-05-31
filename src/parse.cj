@@ -456,7 +456,11 @@ func mapGetOr(map: HashMap<String, String>, key: String, def: String): String {
     return def
 }
 
-// parseIntSafe —— 解析十进制非负整数，失败返回 0。
+// parseIntSafe —— 解析十进制非负整数，失败或溢出返回 0。
+// [audit-v2] 增加乘法与加法前的溢出检查，防止超长数字串导致算术溢出崩溃。
+// INT64_MAX_DIV10 = 922337203685477580 = 9223372036854775807 / 10（向下取整）。
+let PARSE_INT_SAFE_LIMIT: Int64 = 922337203685477580
+
 func parseIntSafe(s: String): Int64 {
     var v: Int64 = 0
     let chars = s.toRuneArray()
@@ -464,7 +468,14 @@ func parseIntSafe(s: String): Int64 {
     while (i < chars.size) {
         let c = chars[i]
         if (c >= r'0' && c <= r'9') {
-            v = v * 10 + Int64(UInt32(c) - UInt32(r'0'))
+            let digit = Int64(UInt32(c) - UInt32(r'0'))
+            // 溢出检查：v * 10 + digit 不得超过 Int64 正范围。
+            // 若 v > PARSE_INT_SAFE_LIMIT 则 v * 10 必溢出；
+            // 若 v == PARSE_INT_SAFE_LIMIT 则还需判断 digit <= 7（9223372036854775807 的个位）。
+            if (v > PARSE_INT_SAFE_LIMIT || (v == PARSE_INT_SAFE_LIMIT && digit > 7)) {
+                return 0 // 溢出，返回安全默认值。
+            }
+            v = v * 10 + digit
         } else {
             break
         }

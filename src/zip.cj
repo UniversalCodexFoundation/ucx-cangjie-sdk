@@ -115,12 +115,26 @@ public class ZipArchive {
     }
 }
 
+// INFLATE_MAX_OUTPUT —— 解压输出硬上限 512 MB，防止解压炸弹（decompression bomb）。
+let INFLATE_MAX_OUTPUT: Int64 = 512 * 1024 * 1024
+
 // inflateRaw —— 对 raw DEFLATE 数据解压，返回 expectedSize 字节（若已知）。
 // 使用 stdx.compress.zlib.DecompressInputStream(wrap=DeflateFormat)。
 //
 // 注意：ByteBuffer 实现的是 IOStream/Seekable，并非 InputStream；DecompressInputStream
 // 需要 InputStream，因此用 BufferedInputStream 包一层（与官方 zlib 示例一致）。
+//
+// [audit-v2] 增加输出大小上限检查，防止恶意构造的压缩数据导致内存耗尽。
+// 上限取 min(INFLATE_MAX_OUTPUT, expectedSize * 2)，其中 expectedSize <= 0 时仅用硬上限。
 func inflateRaw(compData: Array<Byte>, expectedSize: Int64): Array<Byte> {
+    // 计算动态上限：若已知期望大小则取其 2 倍与硬上限中较小者，否则用硬上限。
+    let sizeLimit = if (expectedSize > 0) {
+        let doubled = expectedSize * 2
+        if (doubled < INFLATE_MAX_OUTPUT) { doubled } else { INFLATE_MAX_OUTPUT }
+    } else {
+        INFLATE_MAX_OUTPUT
+    }
+
     // 把压缩数据包成可读输入流。
     let src = ByteBuffer(compData)
     let buffered = BufferedInputStream(src)
@@ -133,6 +147,11 @@ func inflateRaw(compData: Array<Byte>, expectedSize: Int64): Array<Byte> {
             break
         }
         out.write(sliceBytes(buf, 0, n))
+        // [audit-v2] 解压输出大小检查，超限则中止并抛异常。
+        if (out.total > sizeLimit) {
+            dec.close()
+            throw ParseException("decompression bomb: output exceeds ${sizeLimit} bytes limit")
+        }
     }
     dec.close()
     let result = out.bytes()

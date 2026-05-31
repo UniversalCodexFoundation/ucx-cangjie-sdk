@@ -130,7 +130,8 @@ func verifyOneL1Signer(zip: ZipArchive, signerId: String, manifestDigest: String
     let sfManifestDigest = extractSfField(sfText, "BLAKE3-Digest-Manifest")
     var digestMatches = false
     match (sfManifestDigest) {
-        case Some(d) => digestMatches = (d == manifestDigest)
+        // [audit-v2] 摘要字符串比较使用常量时间函数，防止时序侧信道泄露摘要内容。
+        case Some(d) => digestMatches = constantTimeEqual(d.toArray(), manifestDigest.toArray())
         case None => digestMatches = false
     }
 
@@ -168,7 +169,8 @@ func verifyOneL1Signer(zip: ZipArchive, signerId: String, manifestDigest: String
         if (zip.hasEntry(pemPath)) {
             let pemBytes = zip.readEntry(pemPath)
             let pemDer = pemDecodeFirst(String.fromUtf8(pemBytes), "CERTIFICATE")
-            if (!bytesEqual(pemDer, certDer)) {
+            // [audit-v2] 证书 DER 比较使用常量时间函数，防止时序侧信道。
+            if (!constantTimeEqual(pemDer, certDer)) {
                 sigValid = false // 交叉校验失败折叠为无效。
             }
         }
@@ -253,6 +255,15 @@ func verifyL2Block(data: Array<Byte>, blockStart: Int64, cdOffset: Int64): L2Sig
     off += 8
     let pairSize = readU64LE(data, off)
     off += 8
+    // [audit-v2] pairSize 下限校验：至少 4 字节（pair_id 占 4 字节），否则 pairSize - 4 会下溢。
+    if (pairSize < 4) {
+        throw ParseException("L2: pairSize too small")
+    }
+    // [audit-v2] pairSize 上限校验：readU64LE 返回 Int64，若原始 u64 的 MSB 为 1 则解释为负值。
+    // 同时确保 pairSize 不超过数据长度（防止越界读取）。
+    if (pairSize < 0 || pairSize > data.size) {
+        throw ParseException("L2: pairSize overflow")
+    }
     let pairId = UInt32(readU32LE(data, off))
     off += 4
     if (pairId != L2_PAIR_ID) {
@@ -298,7 +309,8 @@ func verifyL2Block(data: Array<Byte>, blockStart: Int64, cdOffset: Int64): L2Sig
     // 3) 重算受保护内容摘要并比对。
     let blockSize = cdOffset - blockStart
     let computedDigest = computeL2Digest(data, blockStart, cdOffset, blockSize)
-    let digestMatches = bytesEqual(storedDigest, computedDigest)
+    // [audit-v2] 摘要比较使用常量时间函数，防止时序侧信道泄露摘要内容。
+    let digestMatches = constantTimeEqual(storedDigest, computedDigest)
 
     // 证书信息。
     var subjectCn: ?String = None

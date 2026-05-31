@@ -411,6 +411,24 @@ func scReduce64(input: Array<Byte>): Array<Byte> {
     return bigModL(input)
 }
 
+// scalarGeL —— 判断 32 字节小端标量 s 是否 >= L（Ed25519 群阶）。
+// [audit-v2] 用于拒绝 S >= L 的签名（防止 malleability）。
+func scalarGeL(s: Array<Byte>): Bool {
+    // 从高字节到低字节逐字节比较（小端存储，索引 31 是最高有效字节）。
+    var i = 31
+    while (i >= 0) {
+        if (s[i] > L_BYTES[i]) {
+            return true
+        }
+        if (s[i] < L_BYTES[i]) {
+            return false
+        }
+        i--
+    }
+    // 完全相等 => s == L => s >= L。
+    return true
+}
+
 // ===== Ed25519 verify =====
 
 // ed25519Verify —— 验证 (pubkey 32 字节, message, signature 64 字节)。
@@ -427,7 +445,11 @@ public func ed25519Verify(publicKey: Array<Byte>, message: Array<Byte>, signatur
     }
     let R = sliceBytes(signature, 0, 32)
     let S = sliceBytes(signature, 32, 64)
-    // S 必须 < L（这里宽松：直接使用；严格实现应拒绝 S≥L）。
+    // [audit-v2] S 必须严格小于 L（群阶），否则签名具有可锻性（malleability）。
+    // L = 2^252 + 27742317777372353535851937790883648493，小端比较。
+    if (scalarGeL(S)) {
+        return false
+    }
 
     // k = SHA-512(R ‖ A ‖ M) mod L。
     var kInput = concatBytes(R, publicKey)

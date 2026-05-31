@@ -5,6 +5,13 @@
 // （Rijndael，Nk=8/Nr=14）。GCM/CTR 只用到 encryptBlock；CBC 解密用到 decryptBlock。
 //
 // 实现为教科书式查表 AES，逐字节正确，未做时序硬化（阅读器场景；MAC 校验前置保护）。
+//
+// [audit-v2] 安全局限性说明：本文件使用基于查找表的 S-box 实现（AES_SBOX / AES_INV_SBOX），
+// 存在 cache-timing 侧信道风险。在纯软件环境中这是基本不可避免的（消除该风险需要
+// AES-NI 等硬件指令支持，而仓颉目前无法直接调用）。当前的缓解措施：
+//   1. AEAD 标签验证在解密前完成（先验后解），限制了攻击者可触发的解密次数；
+//   2. UCXE 阅读器场景下，攻击者通常无法精确测量缓存时序。
+// 若未来仓颉支持硬件 AES 指令，应优先迁移至常量时间实现。
 package unicodex
 
 // AES S-box（正向替换表）。

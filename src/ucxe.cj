@@ -191,7 +191,9 @@ func decryptChunkedUcxe(h: UcxeHeader, key: Array<Byte>): Array<Byte> {
         // 硬上限：chunk_count 不得超过剩余字节可能表达的数量（每块至少 4B 大小前缀 + 16B tag = 20B）。
         // 防御伪造巨大 chunk_count（如 flags 篡改后）导致超大分配（对齐 chunked.rs:464-470）。
         let maxPossible = (stream.size - 4) / (4 + 16)
-        if (chunkCount < 0 || chunkCount > maxPossible) {
+        // [audit-v2] 额外绝对硬上限 16777216（2^24），防止即使数据流很大时也不会分配过多块元数据。
+        let CHUNK_COUNT_HARD_CAP: Int64 = 16777216
+        if (chunkCount < 0 || chunkCount > maxPossible || chunkCount > CHUNK_COUNT_HARD_CAP) {
             throw DecryptionException()
         }
 
@@ -370,7 +372,9 @@ func deriveKey(h: UcxeHeader, password: Array<Byte>, dkLen: Int64): Array<Byte> 
         let timeCost = readU32LE(h.kdfParams, 4)
         let parallelism = readU32LE(h.kdfParams, 8)
         // 参数边界校验。
-        if (memKib < 19456 || memKib > 4194304 || timeCost < 2 || timeCost > 100 || parallelism < 1) {
+        // [audit-v2] parallelism 上限 255：Argon2 参考 C 实现将 parallelism 存为 uint8，
+        // 超过 255 会导致与参考实现不兼容或溢出。
+        if (memKib < 19456 || memKib > 4194304 || timeCost < 2 || timeCost > 100 || parallelism < 1 || parallelism > 255) {
             throw DecryptionException()
         }
         return argon2idHash(password, h.salt, memKib, timeCost, parallelism, dkLen)
