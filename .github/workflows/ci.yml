@@ -1,0 +1,80 @@
+# =============================================================================
+# Unicodex Cangjie SDK -- CI Workflow (Manual Trigger Only)
+# Unicodex Cangjie SDK -- CI 工作流（仅手动触发）
+#
+# Cangjie toolchain (cjpm/cjc) is not available in GitHub-hosted runners.
+# Cangjie 工具链（cjpm/cjc）在 GitHub 托管的 runner 上不可用。
+#
+# This workflow is for manual execution on self-hosted runners with Cangjie installed.
+# 该工作流仅用于在安装了 Cangjie 的自托管 runner 上手动执行。
+# =============================================================================
+
+name: CI
+
+# Manual trigger only -- Cangjie toolchain is not publicly available in CI.
+# 仅手动触发 -- Cangjie 工具链在 CI 环境中不公开可用。
+on:
+  workflow_dispatch:
+
+# Read-only permissions for repository contents.
+# 仓库内容的只读权限。
+permissions:
+  contents: read
+
+# Cancel any in-progress CI runs for the same ref to save resources.
+# 取消同一 ref 上正在进行的 CI 运行以节约资源。
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # build -- Build the Cangjie SDK using cjpm
+  # build -- 使用 cjpm 构建 Cangjie SDK
+  #
+  # Cangjie toolchain (cjpm/cjc) is not available in GitHub-hosted runners.
+  # Cangjie 工具链（cjpm/cjc）在 GitHub 托管的 runner 上不可用。
+  #
+  # This workflow is for manual execution on self-hosted runners with Cangjie installed.
+  # 该工作流仅用于在安装了 Cangjie 的自托管 runner 上手动执行。
+  # ---------------------------------------------------------------------------
+  build:
+    name: Build / 构建
+    runs-on: ubuntu-latest
+
+    steps:
+      # Check out the repository code.
+      # 检出仓库代码。
+      - name: Checkout repository / 检出仓库
+        uses: actions/checkout@v6
+
+      # Build the Cangjie SDK using cjpm.
+      # 使用 cjpm 构建 Cangjie SDK。
+      - name: Build with cjpm / 使用 cjpm 构建
+        run: cjpm build
+
+  # ---------------------------------------------------------------------------
+  # test -- Run Cangjie SDK tests using cjpm
+  # test -- 使用 cjpm 运行 Cangjie SDK 测试
+  #
+  # Cangjie toolchain (cjpm/cjc) is not available in GitHub-hosted runners.
+  # Cangjie 工具链（cjpm/cjc）在 GitHub 托管的 runner 上不可用。
+  #
+  # This workflow is for manual execution on self-hosted runners with Cangjie installed.
+  # 该工作流仅用于在安装了 Cangjie 的自托管 runner 上手动执行。
+  # ---------------------------------------------------------------------------
+  test:
+    name: Test / 测试
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      # Check out the repository code.
+      # 检出仓库代码。
+      - name: Checkout repository / 检出仓库
+        uses: actions/checkout@v6
+
+      # Run the Cangjie SDK test suite using cjpm.
+      # 使用 cjpm 运行 Cangjie SDK 测试套件。
+      - name: Run tests with cjpm / 使用 cjpm 运行测试
+        run: cjpm test

@@ -171,7 +171,7 @@ main() {
 sdk/cangjie/
 ├── cjpm.toml                 # 包清单（模块名 unicodex；stdx bin-dependencies）
 ├── README.md
-├── LICENSE                   # MIT OR Apache-2.0
+├── LICENSE                   # MIT
 ├── src/
 │   ├── constants.cj          # §6 量化常量
 │   ├── errors.cj             # §5 错误模型

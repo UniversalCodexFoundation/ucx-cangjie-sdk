@@ -34,7 +34,7 @@
   # 源码目录（默认即为 src）。
   src-dir = "src"
   description = "Unicodex 只读阅读器 SDK（Cangjie）：parse + integrity(BLAKE3) + verify(Ed25519) + decrypt(UCXE)。"
-  license = "MIT OR Apache-2.0"
+  license = "MIT"
 
 # ---------------------------------------------------------------------------
 # stdx 依赖：通过 bin-dependencies.path-option 指向本机 stdx 二进制库目录。
