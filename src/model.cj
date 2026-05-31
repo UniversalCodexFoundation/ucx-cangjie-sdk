@@ -45,21 +45,104 @@ public class Identifier {
     }
 }
 
+// Description —— 作品描述（codex.json "description"）。
+// 包含简介和完整描述，对应规范中的可选嵌套类型。
+public class Description {
+    public let summary: ?String          // 短摘要
+    public let full: ?String             // 完整描述
+    init(summary: ?String, full: ?String) {
+        this.summary = summary
+        this.full = full
+    }
+}
+
+// Rights —— 版权信息（codex.json "rights"）。
+public class Rights {
+    public let license: ?String          // 许可证类型（如 "CC-BY-4.0"）
+    public let copyrightHolder: ?String  // 版权持有人
+    public let statement: ?String        // 版权声明文本
+    init(license: ?String, copyrightHolder: ?String, statement: ?String) {
+        this.license = license
+        this.copyrightHolder = copyrightHolder
+        this.statement = statement
+    }
+}
+
+// Dates —— 日期信息（codex.json "dates"）。
+public class Dates {
+    public let created: ?String          // 创建日期（ISO 8601）
+    public let modified: ?String         // 修改日期
+    public let published: ?String        // 出版日期
+    init(created: ?String, modified: ?String, published: ?String) {
+        this.created = created
+        this.modified = modified
+        this.published = published
+    }
+}
+
+// Rating —— 内容分级（codex.json "rating"）。
+public class Rating {
+    public let system: ?String           // 分级体系（如 "MPAA"）
+    public let value: ?String            // 分级值（如 "PG-13"）
+    init(system: ?String, value: ?String) {
+        this.system = system
+        this.value = value
+    }
+}
+
+// FileVersion —— 文件版本（codex.json "file_version"）。
+public class FileVersion {
+    public let major: Int64
+    public let minor: Int64
+    public let patch: ?Int64
+    public let label: ?String            // 如 "alpha", "beta", "rc.1"
+    init(major: Int64, minor: Int64, patch: ?Int64, label: ?String) {
+        this.major = major
+        this.minor = minor
+        this.patch = patch
+        this.label = label
+    }
+}
+
+// Series —— 系列丛书信息（codex.json "series"）。
+public class Series {
+    public let name: String              // 系列名称
+    public let index: ?Int64             // 本书在系列中的序号
+    public let total: ?Int64             // 系列总书数
+    init(name: String, index: ?Int64, total: ?Int64) {
+        this.name = name
+        this.index = index
+        this.total = total
+    }
+}
+
 public class Codex {
     public let ucxId: String             // = identifier.ucxId
     public let title: Title
-    public let creators: Array<Creator>  // ≥1
+    public let creators: Array<Creator>  // >= 1
     public let language: String          // BCP-47
     public let status: ?String
     public let wordCount: ?Int64
     public let cover: ?String
     public let identifier: Identifier
     public let schemaVersion: String     // codex.json "version"
+    // [P2 fix] 补全缺失的 Codex 类型化字段（对应规范的可选嵌套类型）。
+    public let description: ?Description
+    public let rights: ?Rights
+    public let dates: ?Dates
+    public let rating: ?Rating
+    public let fileVersion: ?FileVersion
+    public let series: ?Series
+    public let publisher: ?String        // 出版商名称
+    public let genre: ?Array<String>     // 类型/体裁标签列表
+    public let tags: ?Array<String>      // 自定义标签列表
     public let raw: JsonValue
 
     init(ucxId: String, title: Title, creators: Array<Creator>, language: String,
         status: ?String, wordCount: ?Int64, cover: ?String, identifier: Identifier,
-        schemaVersion: String, raw: JsonValue) {
+        schemaVersion: String, description: ?Description, rights: ?Rights, dates: ?Dates,
+        rating: ?Rating, fileVersion: ?FileVersion, series: ?Series, publisher: ?String,
+        genre: ?Array<String>, tags: ?Array<String>, raw: JsonValue) {
         this.ucxId = ucxId
         this.title = title
         this.creators = creators
@@ -69,6 +152,15 @@ public class Codex {
         this.cover = cover
         this.identifier = identifier
         this.schemaVersion = schemaVersion
+        this.description = description
+        this.rights = rights
+        this.dates = dates
+        this.rating = rating
+        this.fileVersion = fileVersion
+        this.series = series
+        this.publisher = publisher
+        this.genre = genre
+        this.tags = tags
         this.raw = raw
     }
 }

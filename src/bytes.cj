@@ -100,15 +100,21 @@ public func bytesEqual(a: Array<Byte>, b: Array<Byte>): Bool {
 }
 
 // constantTimeEqual —— 常量时间相等比较（用于 MAC/tag 校验，防时序攻击）。
+// [P1 fix] 长度不等时仍遍历较短数组的全部字节做 XOR，避免提前返回泄露长度信息。
+// 虽然当前所有调用方的 tag 长度由算法固定（GCM 16B / Poly1305 16B / HMAC 32B），
+// 攻击者无法控制长度不匹配，但函数约定声称"常量时间"就应完全满足此契约。
 public func constantTimeEqual(a: Array<Byte>, b: Array<Byte>): Bool {
-    if (a.size != b.size) {
-        return false
-    }
+    // 长度不等时标记结果为不等，但仍遍历较短数组的全部字节。
     var diff: UInt8 = 0
+    let minLen = if (a.size < b.size) { a.size } else { b.size }
     var i = 0
-    while (i < a.size) {
+    while (i < minLen) {
         diff |= (a[i] ^ b[i])
         i++
+    }
+    // 长度不匹配 -> 结果一定为不等。
+    if (a.size != b.size) {
+        diff |= 1
     }
     return diff == 0
 }
@@ -155,6 +161,17 @@ public func u32BE(v: Int64): Array<Byte> {
     out[2] = UInt8((v >> 8) & 0xFF)
     out[3] = UInt8(v & 0xFF)
     return out
+}
+
+// zeroBytes —— 尽力清零字节数组（密钥/口令材料用完后擦除）。
+// 在 GC 语言中无法保证确定性清零（运行时可能保留副本），但 best-effort 清零
+// 仍是密码学最佳实践的推荐做法。逐字节写入 0 以避免编译器将清零操作优化掉。
+public func zeroBytes(data: Array<Byte>): Unit {
+    var i = 0
+    while (i < data.size) {
+        data[i] = 0
+        i++
+    }
 }
 
 // toHexLower —— 字节数组转小写十六进制字符串（证书指纹用）。

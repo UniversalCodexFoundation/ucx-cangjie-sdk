@@ -176,7 +176,188 @@ class ByteArrayStream {
     }
 }
 
-// parseZip —— 解析整个 ZIP 字节，定位 EOCD → 遍历中央目录 → 构造条目列表。
+// --- Zip-Slip 路径安全验证 (P0) ---
+// 参考 Rust ucx-types/src/path_safety.rs:97-170 的 validate_safe_relative_path。
+// 在 ZIP 解析时对每个条目名称调用，拒绝可能导致路径遍历的恶意路径。
+
+// WINDOWS_RESERVED_NAMES —— Windows 保留设备名（大小写不敏感）。
+// 匹配裸名称以及带扩展名的名称（如 "CON.txt"），参考 Rust 实现。
+let WINDOWS_RESERVED_NAMES: Array<String> = [
+    "CON", "PRN", "AUX", "NUL",
+    "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+    "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
+]
+
+// validateSafePath —— 验证 ZIP 条目名为安全的相对路径，拒绝以下情况：
+//   1. 空字符串
+//   2. 包含码位 < 0x20 的控制字符（含 NUL）
+//   3. 包含反斜杠 '\\'
+//   4. 以 '/' 开头（POSIX 绝对路径）
+//   5. 第二个字符为 ':' 且第一个字符为 ASCII 字母（Windows 驱动器前缀如 "C:/"）
+//   6. 任何路径段（按 '/' 分割）等于 ".."（父目录遍历）
+//   7. 任何路径段匹配 Windows 保留设备名（大小写不敏感，也检查去扩展名后的基名）
+//   8. 任何路径段以 '.' 或 ' ' 结尾（单独的 "." 段除外）
+// 不合规则抛出 InvalidFormatException。
+func validateSafePath(path: String): Unit {
+    // 1) 拒绝空字符串。
+    if (path.isEmpty()) {
+        throw InvalidFormatException("zip entry name is empty")
+    }
+
+    let chars = path.toRuneArray()
+
+    // 2) 拒绝控制字符（码位 < 0x20）。
+    var ci = 0
+    while (ci < chars.size) {
+        if (UInt32(chars[ci]) < 0x20) {
+            throw InvalidFormatException(
+                "zip entry name contains control character at index ${ci}: '${path}'"
+            )
+        }
+        ci++
+    }
+
+    // 3) 拒绝反斜杠。
+    var bi = 0
+    while (bi < chars.size) {
+        if (chars[bi] == r'\\') {
+            throw InvalidFormatException("zip entry name contains backslash: '${path}'")
+        }
+        bi++
+    }
+
+    // 4) 拒绝以 '/' 开头（绝对路径）。
+    if (chars[0] == r'/') {
+        throw InvalidFormatException("zip entry name starts with '/': '${path}'")
+    }
+
+    // 5) 拒绝 Windows 驱动器前缀（第二字符 ':'，第一字符 ASCII 字母）。
+    if (chars.size >= 2 && chars[1] == r':') {
+        let first = chars[0]
+        if ((first >= r'a' && first <= r'z') || (first >= r'A' && first <= r'Z')) {
+            throw InvalidFormatException(
+                "zip entry name has Windows drive prefix: '${path}'"
+            )
+        }
+    }
+
+    // 按 '/' 分割路径为段，逐段检查。
+    let segments = splitPathSegments(path)
+    var si = 0
+    while (si < segments.size) {
+        let seg = segments[si]
+        // 跳过空段（连续 '/' 或尾随 '/'）。
+        if (seg.isEmpty()) {
+            si++
+            continue
+        }
+
+        // 6) 拒绝 ".." 段（父目录遍历）。
+        if (seg == "..") {
+            throw InvalidFormatException(
+                "zip entry name contains '..' traversal: '${path}'"
+            )
+        }
+
+        // 7) 拒绝 Windows 保留设备名（大小写不敏感）。
+        // 检查裸段名与去扩展名后的基名（如 "CON.txt" 的基名为 "CON"）。
+        let upperSeg = toAsciiUpper(seg)
+        let baseName = stripExtension(upperSeg)
+        if (isWindowsReservedName(upperSeg) || isWindowsReservedName(baseName)) {
+            throw InvalidFormatException(
+                "zip entry name contains Windows reserved device name: '${path}'"
+            )
+        }
+
+        // 8) 拒绝段以 '.' 或 ' ' 结尾（单独的 "." 段除外）。
+        if (seg != ".") {
+            let segChars = seg.toRuneArray()
+            let lastChar = segChars[segChars.size - 1]
+            if (lastChar == r'.' || lastChar == r' ') {
+                throw InvalidFormatException(
+                    "zip entry name segment ends with '.' or ' ': '${path}'"
+                )
+            }
+        }
+        si++
+    }
+}
+
+// splitPathSegments —— 按 '/' 分割路径为段数组。
+func splitPathSegments(path: String): Array<String> {
+    var segments = ArrayList<String>()
+    let chars = path.toRuneArray()
+    var sb = StringBuilder()
+    var i = 0
+    while (i < chars.size) {
+        if (chars[i] == r'/') {
+            segments.add(sb.toString())
+            sb = StringBuilder()
+        } else {
+            sb.append(chars[i])
+        }
+        i++
+    }
+    // 最后一段。
+    segments.add(sb.toString())
+    return segments.toArray()
+}
+
+// toAsciiUpper —— 将字符串中的 ASCII 小写字母转为大写（用于大小写不敏感比较）。
+func toAsciiUpper(s: String): String {
+    let chars = s.toRuneArray()
+    let sb = StringBuilder()
+    var i = 0
+    while (i < chars.size) {
+        let c = chars[i]
+        if (c >= r'a' && c <= r'z') {
+            // ASCII 小写转大写：偏移 32（0x20）。
+            sb.append(Rune(UInt32(c) - 32))
+        } else {
+            sb.append(c)
+        }
+        i++
+    }
+    return sb.toString()
+}
+
+// stripExtension —— 去掉文件名中最后一个 '.' 及其后面的部分（用于检查保留名加扩展名的情况）。
+// 若无 '.'，返回原字符串。
+func stripExtension(name: String): String {
+    let chars = name.toRuneArray()
+    var lastDot = -1
+    var i = 0
+    while (i < chars.size) {
+        if (chars[i] == r'.') {
+            lastDot = i
+        }
+        i++
+    }
+    if (lastDot <= 0) {
+        return name
+    }
+    let sb = StringBuilder()
+    var j = 0
+    while (j < lastDot) {
+        sb.append(chars[j])
+        j++
+    }
+    return sb.toString()
+}
+
+// isWindowsReservedName —— 检查名称是否为 Windows 保留设备名（已大写化）。
+func isWindowsReservedName(name: String): Bool {
+    var i = 0
+    while (i < WINDOWS_RESERVED_NAMES.size) {
+        if (name == WINDOWS_RESERVED_NAMES[i]) {
+            return true
+        }
+        i++
+    }
+    return false
+}
+
+// parseZip —— 解析整个 ZIP 字节，定位 EOCD -> 遍历中央目录 -> 构造条目列表。
 public func parseZip(data: Array<Byte>): ZipArchive {
     // 1) 要求 ZIP 本地头签名在 offset 0（拒绝前置 payload 的“尾随 EOCD”ZIP）。
     if (data.size < 4 || data[0] != 0x50 || data[1] != 0x4B || data[2] != 0x03 || data[3] != 0x04) {
@@ -206,6 +387,10 @@ public func parseZip(data: Array<Byte>): ZipArchive {
         let localOffset = readU32LE(data, off + 42)
         let nameBytes = sliceBytes(data, off + 46, off + 46 + nameLen)
         let name = String.fromUtf8(nameBytes)
+        // [P0 fix] Zip-Slip 防护：对每个条目名执行路径安全验证。
+        // 拒绝父目录遍历、绝对路径、Windows 驱动器前缀、控制字符、
+        // 反斜杠、Windows 保留设备名、段尾 '.' 或 ' ' 等恶意路径。
+        validateSafePath(name)
         entries.add(ZipEntry(name, method, compSize, uncompSize, localOffset))
         off = off + 46 + nameLen + extraLen + commentLen
         idx++

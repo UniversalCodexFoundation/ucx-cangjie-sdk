@@ -55,6 +55,17 @@ public func parseCodex(bytes: Array<Byte>): Codex {
         throw ParseException("codex.creators must have at least one entry")
     }
 
+    // [P2 fix] 解析可选的类型化嵌套字段（description/rights/dates/rating/fileVersion/series 等）。
+    let description = parseDescriptionOpt(obj)
+    let rights = parseRightsOpt(obj)
+    let dates = parseDatesOpt(obj)
+    let rating = parseRatingOpt(obj)
+    let fileVersion = parseFileVersionOpt(obj)
+    let series = parseSeriesOpt(obj)
+    let publisher = objGetStringOpt(obj, "publisher")
+    let genre = parseStringArrayOpt(obj, "genre")
+    let tags = parseStringArrayOpt(obj, "tags")
+
     return Codex(
         ucxId,
         title,
@@ -65,6 +76,15 @@ public func parseCodex(bytes: Array<Byte>): Codex {
         objGetStringOpt(obj, "cover"),
         identifier,
         schemaVersion,
+        description,
+        rights,
+        dates,
+        rating,
+        fileVersion,
+        series,
+        publisher,
+        genre,
+        tags,
         root
     )
 }
@@ -293,6 +313,140 @@ func parseAttrs(section: String): HashMap<String, String> {
         i++
     }
     return map
+}
+
+// --- Codex 可选嵌套类型解析器（P2 fix：补全数据模型） ---
+
+// parseDescriptionOpt —— 解析可选的 "description" 对象。
+func parseDescriptionOpt(obj: JsonObject): ?Description {
+    match (objGet(obj, "description")) {
+        case Some(v) =>
+            match (v.kind()) {
+                case JsObject =>
+                    let d = (v as JsonObject).getOrThrow()
+                    return Description(
+                        objGetStringOpt(d, "summary"),
+                        objGetStringOpt(d, "full")
+                    )
+                case _ => return None
+            }
+        case None => return None
+    }
+}
+
+// parseRightsOpt —— 解析可选的 "rights" 对象。
+func parseRightsOpt(obj: JsonObject): ?Rights {
+    match (objGet(obj, "rights")) {
+        case Some(v) =>
+            match (v.kind()) {
+                case JsObject =>
+                    let r = (v as JsonObject).getOrThrow()
+                    return Rights(
+                        objGetStringOpt(r, "license"),
+                        objGetStringOpt(r, "copyright_holder"),
+                        objGetStringOpt(r, "statement")
+                    )
+                case _ => return None
+            }
+        case None => return None
+    }
+}
+
+// parseDatesOpt —— 解析可选的 "dates" 对象。
+func parseDatesOpt(obj: JsonObject): ?Dates {
+    match (objGet(obj, "dates")) {
+        case Some(v) =>
+            match (v.kind()) {
+                case JsObject =>
+                    let d = (v as JsonObject).getOrThrow()
+                    return Dates(
+                        objGetStringOpt(d, "created"),
+                        objGetStringOpt(d, "modified"),
+                        objGetStringOpt(d, "published")
+                    )
+                case _ => return None
+            }
+        case None => return None
+    }
+}
+
+// parseRatingOpt —— 解析可选的 "rating" 对象。
+func parseRatingOpt(obj: JsonObject): ?Rating {
+    match (objGet(obj, "rating")) {
+        case Some(v) =>
+            match (v.kind()) {
+                case JsObject =>
+                    let r = (v as JsonObject).getOrThrow()
+                    return Rating(
+                        objGetStringOpt(r, "system"),
+                        objGetStringOpt(r, "value")
+                    )
+                case _ => return None
+            }
+        case None => return None
+    }
+}
+
+// parseFileVersionOpt —— 解析可选的 "file_version" 对象。
+func parseFileVersionOpt(obj: JsonObject): ?FileVersion {
+    match (objGet(obj, "file_version")) {
+        case Some(v) =>
+            match (v.kind()) {
+                case JsObject =>
+                    let fv = (v as JsonObject).getOrThrow()
+                    let major = objGetIntOpt(fv, "major") ?? 0
+                    let minor = objGetIntOpt(fv, "minor") ?? 0
+                    let patch = objGetIntOpt(fv, "patch")
+                    let label = objGetStringOpt(fv, "label")
+                    return FileVersion(major, minor, patch, label)
+                case _ => return None
+            }
+        case None => return None
+    }
+}
+
+// parseSeriesOpt —— 解析可选的 "series" 对象。
+func parseSeriesOpt(obj: JsonObject): ?Series {
+    match (objGet(obj, "series")) {
+        case Some(v) =>
+            match (v.kind()) {
+                case JsObject =>
+                    let s = (v as JsonObject).getOrThrow()
+                    let name = objGetStringOpt(s, "name") ?? ""
+                    if (name.isEmpty()) {
+                        return None
+                    }
+                    return Series(
+                        name,
+                        objGetIntOpt(s, "index"),
+                        objGetIntOpt(s, "total")
+                    )
+                case _ => return None
+            }
+        case None => return None
+    }
+}
+
+// parseStringArrayOpt —— 解析可选的字符串数组字段（如 "genre", "tags"）。
+func parseStringArrayOpt(obj: JsonObject, key: String): ?Array<String> {
+    match (objGetArrayOpt(obj, key)) {
+        case Some(arr) =>
+            var result = ArrayList<String>()
+            var i = 0
+            while (i < arr.size()) {
+                match (arr[i].kind()) {
+                    case JsString =>
+                        result.add((arr[i] as JsonString).getOrThrow().getValue())
+                    case _ => ()
+                }
+                i++
+            }
+            if (result.size == 0) {
+                return None
+            }
+            return result.toArray()
+        case None => return None
+    }
 }
 
 func mapGetOr(map: HashMap<String, String>, key: String, def: String): String {

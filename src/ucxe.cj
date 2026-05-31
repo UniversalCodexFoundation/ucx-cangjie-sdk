@@ -161,8 +161,9 @@ func deriveChunkNonce(baseNonce: Array<Byte>, chunkIndex: Int64): Array<Byte> {
 //     [ciphertext     : chunk_ct_size 字节]（不含 tag）
 //     [tag            : 16 字节]（逐块 AEAD 标签）
 //
-// 每块 nonce 见 deriveChunkNonce；每块用**文件级 AAD**（§7.6：header(8)‖kdf_params‖salt，
-// 用磁盘原始 flags 字节）做 AEAD 解密、验 tag，按序拼接明文。
+// 每块 nonce 见 deriveChunkNonce；每块用 **chunk AAD** = file_aad || u32_le(chunk_count)
+// （§7.6：header(8)‖kdf_params‖salt‖chunk_count_le，用磁盘原始 flags 字节）做 AEAD 解密、
+// 验 tag，按序写入预分配缓冲区。
 // 任一块失败 / 流不合规 → 折叠为不透明 DecryptionException（与参考实现 chunked.rs 一致）。
 func decryptChunkedUcxe(h: UcxeHeader, key: Array<Byte>): Array<Byte> {
     // 仅 AEAD 算法可分块；AES-CBC 永不分块（CBC 无逐块认证）。
@@ -194,9 +195,34 @@ func decryptChunkedUcxe(h: UcxeHeader, key: Array<Byte>): Array<Byte> {
             throw DecryptionException()
         }
 
-        // 逐块解密并拼接。
-        var plaintext = Array<Byte>(0, repeat: 0)
+        // [P0 fix] 将 chunk_count 追加到文件级 AAD，防止截断攻击。
+        // chunk_aad = file_aad || u32_le(chunk_count)
+        // 参考 Rust ucx-crypto/src/chunked.rs:135-140 的 build_chunk_aad。
+        let chunkAad = concatBytes(aad, u32LE(chunkCount))
+
+        // 预扫描所有块的大小，计算总明文长度以预分配缓冲区（避免 O(n^2) 拼接）。
+        // 每块明文大小 = ctSize（AEAD 密文与明文等长），预分配后逐块写入。
+        var scanOff = 4
+        var totalPlainLen: Int64 = 0
+        var scanIdx = 0
+        while (scanIdx < chunkCount) {
+            if (scanOff + 4 > stream.size) {
+                throw DecryptionException()
+            }
+            let scanCtSize = readU32LE(stream, scanOff)
+            scanOff += 4
+            if (scanCtSize < 0 || scanOff + scanCtSize + 16 > stream.size) {
+                throw DecryptionException()
+            }
+            totalPlainLen += scanCtSize
+            scanOff += scanCtSize + 16
+            scanIdx++
+        }
+
+        // 逐块解密并写入预分配缓冲区。
+        let plaintext = Array<Byte>(totalPlainLen, repeat: 0)
         var off = 4
+        var writePos: Int64 = 0
         var index = 0
         while (index < chunkCount) {
             // 读密文长度（u32 LE）。
@@ -217,15 +243,21 @@ func decryptChunkedUcxe(h: UcxeHeader, key: Array<Byte>): Array<Byte> {
             let chunkTag = sliceBytes(stream, off, off + 16)
             off += 16
 
-            // 逐块 nonce + 文件级 AAD 解密。任一块 tag 失败 → DecryptionException。
+            // 逐块 nonce + chunk AAD 解密。任一块 tag 失败 -> DecryptionException。
             let nonce = deriveChunkNonce(baseNonce, index)
             var chunkPlain: Array<Byte>
             if (h.algo == ALGO_AES_256_GCM) {
-                chunkPlain = aesGcmDecrypt(key, nonce, chunkCt, chunkTag, aad)
+                chunkPlain = aesGcmDecrypt(key, nonce, chunkCt, chunkTag, chunkAad)
             } else {
-                chunkPlain = chacha20Poly1305Decrypt(key, nonce, chunkCt, chunkTag, aad)
+                chunkPlain = chacha20Poly1305Decrypt(key, nonce, chunkCt, chunkTag, chunkAad)
             }
-            plaintext = concatBytes(plaintext, chunkPlain)
+            // 写入预分配缓冲区（避免 O(n^2) 的 concatBytes 拼接）。
+            var ci = 0
+            while (ci < chunkPlain.size) {
+                plaintext[writePos] = chunkPlain[ci]
+                writePos++
+                ci++
+            }
             index++
         }
         return plaintext
@@ -275,6 +307,7 @@ func decryptUcxeWithRawKey(h: UcxeHeader, key: Array<Byte>): Array<Byte> {
 }
 
 // decryptWithKey —— KDF=None 直接密钥模式（key 为 32 字节）。AES-CBC 在此模式被拒。
+// 注意：调用者提供的 key 不做清零（调用者自行管理生命周期）。
 public func decryptWithKey(ucxe: Array<Byte>, key: Array<Byte>): Array<Byte> {
     let h = parseUcxe(ucxe)
     if (h.kdf != KDF_NONE) {
@@ -291,10 +324,14 @@ public func decryptWithKey(ucxe: Array<Byte>, key: Array<Byte>): Array<Byte> {
     return decryptUcxeWithRawKey(h, key)
 }
 
-// decryptWithPassphrase —— 口令模式：NFC 归一化 → KDF → AEAD/CBC。
+// decryptWithPassphrase —— 口令模式：NFC 归一化 -> KDF -> AEAD/CBC。
 public func decryptWithPassphrase(ucxe: Array<Byte>, passphrase: String): Array<Byte> {
     let h = parseUcxe(ucxe)
     if (h.kdf == KDF_NONE) {
+        throw DecryptionException()
+    }
+    // [P1 fix] 拒绝空密码短语——空字符串不是有效口令，在 KDF 之前尽早拒绝。
+    if (passphrase.isEmpty()) {
         throw DecryptionException()
     }
     if (h.salt.size != SALT_LEN) {
@@ -312,7 +349,15 @@ public func decryptWithPassphrase(ucxe: Array<Byte>, passphrase: String): Array<
     }
 
     let key = deriveKey(h, pwdBytes, dkLen)
-    return decryptUcxeWithRawKey(h, key)
+    // [P1 fix] 使用 try-finally 确保密钥材料和口令字节在解密后被尽力清零。
+    // 在 GC 语言中无法保证确定性清零，但 best-effort 清零仍是推荐做法。
+    try {
+        let result = decryptUcxeWithRawKey(h, key)
+        return result
+    } finally {
+        zeroBytes(key)
+        zeroBytes(pwdBytes)
+    }
 }
 
 // deriveKey —— 按 UCXE 头中的 KDF 与参数派生密钥。

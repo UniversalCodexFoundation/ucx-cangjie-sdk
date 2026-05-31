@@ -84,6 +84,8 @@ class ConformanceTests {
         @Assert(res.signers[0].subjectCn ?? "", "UCX Sample Signer")
         @Assert(res.signers[0].fingerprint ?? "",
             "c7eda2f7b775e395c583c220ff171a7b22c1c0ce3c887b9a3db3d74c944219d0")
+        // [P1 fix] 断言 certType 为 "self-signed"（来自 expected.json 的 signature.cert_type）。
+        @Assert(res.signers[0].certType ?? "", "self-signed")
     }
 
     // T6 —— verifySignatures（sample.ucx）→ UNSIGNED。

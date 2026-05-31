@@ -38,6 +38,10 @@ public func aesCbcDecrypt(key: Array<Byte>, iv: Array<Byte>, ciphertext: Array<B
 }
 
 // pkcs7Unpad —— 去除 PKCS#7 填充。填充非法折叠为 DecryptionException。
+// [P2 fix] 使用常量时间验证：遍历所有填充位置并用 XOR 累积差异，
+// 最终根据累积结果判定，避免提前返回泄露填充长度信息。
+// 虽然 HMAC 验证已在 CBC 解密之前以常量时间完成（外部攻击者无法直接利用），
+// 但作为纵深防御，填充验证也应为常量时间。
 func pkcs7Unpad(data: Array<Byte>): Array<Byte> {
     if (data.size == 0) {
         throw DecryptionException()
@@ -46,13 +50,16 @@ func pkcs7Unpad(data: Array<Byte>): Array<Byte> {
     if (padLen <= 0 || padLen > 16 || padLen > data.size) {
         throw DecryptionException()
     }
-    // 校验所有填充字节都等于 padLen（常量时间不强求；解密驱动已对外折叠错误）。
+    // 常量时间校验：遍历所有填充字节，用 XOR 累积差异值。
+    var diff: UInt8 = 0
     var i = data.size - padLen
     while (i < data.size) {
-        if (Int64(data[i]) != padLen) {
-            throw DecryptionException()
-        }
+        diff |= (data[i] ^ UInt8(padLen))
         i++
+    }
+    // 仅在遍历完成后检查结果，不提前返回。
+    if (diff != 0) {
+        throw DecryptionException()
     }
     return sliceBytes(data, 0, data.size - padLen)
 }
