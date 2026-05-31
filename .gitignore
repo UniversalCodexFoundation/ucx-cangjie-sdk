@@ -10,6 +10,12 @@
 *.dylib
 dist/
 
+# 测试临时输出
+test_output*.txt
+
+# 依赖锁文件（cjpm 自动生成，各平台不同）
+cjpm.lock
+
 # OS / 编辑器
 .DS_Store
 Thumbs.db
