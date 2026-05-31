@@ -1,3 +1,5 @@
+[English](README_en.md) | 中文
+
 # Unicodex SDK — Cangjie（仓颉）
 
 Unicodex `.ucx` 小说容器的**只读阅读器** SDK，使用华为 2024 年推出的[仓颉（Cangjie）编程语言](https://cangjie-lang.cn/)实现。
